@@ -32,6 +32,7 @@ TEMPLATES = [
     "PyTorch_Docker/job.template.yaml",
     "vllm/job.template.yaml", "vllm/job.interactive.yaml",
     "vllm/service.template.yaml",
+    "PVC/pvc.template.yaml", "PVC/env-build.template.yaml",
 ]
 
 # An account that exercises the distinction: '_' is legal in a label value
@@ -47,6 +48,10 @@ FILL = {
     "<PULL_SECRET>": "eidf105-ecir-read-robot",
     "<COMMAND>": "python train.py",
     "<MODEL>": "Qwen/Qwen2.5-7B-Instruct",
+    "<PVC_NAME>": f"{SAFE}-shared",
+    "<PVC_SIZE>": "100Gi",
+    "<ENV_NAME>": "proj-cu126",
+    "<LOCK_FILE>": f"/data/users/{ACCOUNT}/proj/requirements.lock",
 }
 # Not a value substitution — the skill deletes this marker line when no
 # secret is needed (Step 6).
