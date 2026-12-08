@@ -14,8 +14,8 @@ license: MIT
 compatibility: Needs kubectl access to the EIDF GPU Service, normally from an eidf105 login VM.
 metadata:
   category: "Lab Operations"
-  version: "1.1.0"
-  author: "VIOS Lab, University of Edinburgh (from vios-s/EIDF_Template)"
+  version: "1.2.0"
+  author: "VIOS Lab, University of Edinburgh (from vios-s/EIDF_Images)"
 ---
 
 # EIDF GPU job specs — always from the group templates
@@ -55,8 +55,7 @@ Everything below says `eidf105ns` — the right default for this group.
 The skill generalises though: EIDF naming is regular, group code `eidfXXX`
 → namespace `eidfXXXns` → kueue queue `eidfXXXns-user-queue`. If the user
 belongs to a different EIDF group, swap all of those *consistently*
-(including the hardcoded `eidf105ns` strings inside the templates —
-build.sh does this substitution when run interactively).
+(including the hardcoded `eidf105ns` strings inside the templates).
 
 The `project` label is **not** part of that chain. It is the user's
 research project and cannot be derived from anything — see Step 2.
@@ -90,16 +89,13 @@ this SKILL.md:
 | Shared CephFS PVC | `templates/PVC/pvc.template.yaml` |
 | PVC Python env builder | `templates/PVC/env-build.template.yaml` |
 
-Use these unless the user has a clone of
-[vios-s/EIDF_Template](https://github.com/vios-s/EIDF_Template) in the
-current directory or a parent (look for `build.sh` +
-`CUDA/job.template.yaml`) — a clone is the source of truth, so prefer its
-copy when both exist. The template paths in Step 3 are relative to either
-location.
+These bundled templates are the only source of truth for Job specs; the
+template paths in Step 3 are relative to `templates/`.
 
-The bundled copy only covers Job specs. Building a personal image (the
-Dockerfiles and the `./build.sh` wizard) needs the full repo:
-`git clone https://github.com/vios-s/EIDF_Template`.
+Building a personal image (the Dockerfiles, shared base images and the
+`./build.sh` wizard) lives in a separate repo:
+`git clone https://github.com/vios-s/EIDF_Images`. It holds no job
+templates.
 
 ## Step 2 — gather the facts (ask only what you can't discover)
 
@@ -253,11 +249,12 @@ registries work and the choice is the user's:
 - **ECIR** (`registry.eidf.ac.uk/eidf105/<image>:<username>`): the
   group registry the templates default to. Pulls work out of the box
   via the shared robot secret, but the user must have pushed a personal
-  image first (`./build.sh` wizard) — otherwise the first deploy ends
+  image first (`./build.sh` wizard in
+  [vios-s/EIDF_Images](https://github.com/vios-s/EIDF_Images)) — otherwise the first deploy ends
   in ImagePullBackOff, so flag it in your hand-over notes. ECIR also
   has storage quota limits; if it's full, Docker Hub is the documented
   fallback (see CONTRIBUTING.md in
-  vios-s/EIDF_Template).
+  [vios-s/EIDF_Images](https://github.com/vios-s/EIDF_Images)).
 
 If the user already has a working image anywhere, use it as-is — never
 make them re-publish to a different registry just for a job file. (The
