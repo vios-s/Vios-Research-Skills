@@ -39,6 +39,7 @@ CephFS PVCs are only mountable inside Kubernetes pods, not on login VMs. Never c
 
    ```bash
    python3 -m venv "/tmp/${USER}-venv"
+   rm -rf .venv   # remove any pre-existing NFS .venv directory before symlinking
    ln -sfn "/tmp/${USER}-venv" .venv
    ```
 

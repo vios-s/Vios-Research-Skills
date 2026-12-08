@@ -107,6 +107,7 @@ spec:
               PY_BIN=$(ls -1 /pvc/python/cpython-3.12*/bin/python3 | head -n 1)
               uv venv --clear -p "${PY_BIN}" "/pvc/envs/<ENV_NAME>"
 
+              cd "$(dirname "${LOCK_PATH}")"
               uv pip install --python "/pvc/envs/<ENV_NAME>/bin/python" --requirement "${LOCK_PATH}"
               echo "Built environment at /pvc/envs/<ENV_NAME>"
           resources:
