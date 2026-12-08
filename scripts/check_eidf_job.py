@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the eidf-job skill against the Job templates bundled with it.
 
-Ported from vios-s/EIDF_Template (tests/test_skill_path.py). The eidf-job
+Ported from vios-s/EIDF_Template (now vios-s/EIDF_Images), tests/test_skill_path.py. The eidf-job
 skill fills the templates in skills/eidf-job/templates/ with no script involved — an assistant copies a
 template and substitutes placeholders per SKILL.md's Step 4 table. That path
 has its own failure mode: a placeholder that exists in a template but is
