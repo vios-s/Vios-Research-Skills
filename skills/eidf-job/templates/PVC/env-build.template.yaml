@@ -70,6 +70,8 @@ spec:
           env:
             - name: PYTHONUNBUFFERED
               value: "1"
+            - name: HOME
+              value: "/tmp"
             # Keep uv's download/wheel cache in ephemeral pod /tmp so package
             # build hardlinks/writes never touch NFS or persist stale wheels.
             - name: UV_CACHE_DIR
@@ -90,21 +92,22 @@ spec:
               # installing hf_transfer; unset defensively.
               unset HF_HUB_ENABLE_HF_TRANSFER
 
-              mkdir -p /pvc/envs /pvc/hf /pvc/cache /pvc/python /tmp/uv-pkg /tmp/uv-cache
-              python3 -m pip install --no-cache-dir --target /tmp/uv-pkg uv
-              export PYTHONPATH="/tmp/uv-pkg:${PYTHONPATH:-}"
-              export PATH="/tmp/uv-pkg/bin:${PATH}"
-
-              uv python install 3.12
-              PY_BIN=$(ls -1 /pvc/python/cpython-3.12*/bin/python3 | head -n 1)
-              uv venv --clear -p "${PY_BIN}" "/pvc/envs/<ENV_NAME>"
-
               LOCK_PATH="<LOCK_FILE>"
               if [ ! -f "${LOCK_PATH}" ]; then
                 echo "ERROR: Lock/requirements file not found: ${LOCK_PATH}" >&2
                 exit 1
               fi
-              uv pip sync --python "/pvc/envs/<ENV_NAME>/bin/python" "${LOCK_PATH}"
+
+              mkdir -p /pvc/envs /pvc/hf /pvc/cache /pvc/python /tmp/uv-pkg /tmp/uv-cache
+              python3 -m pip install --no-cache-dir --target /tmp/uv-pkg uv
+              export PYTHONPATH="/tmp/uv-pkg:${PYTHONPATH:-}"
+              export PATH="/tmp/uv-pkg/bin:${PATH}"
+
+              uv python install --no-bin 3.12
+              PY_BIN=$(ls -1 /pvc/python/cpython-3.12*/bin/python3 | head -n 1)
+              uv venv --clear -p "${PY_BIN}" "/pvc/envs/<ENV_NAME>"
+
+              uv pip install --python "/pvc/envs/<ENV_NAME>/bin/python" --requirement "${LOCK_PATH}"
               echo "Built environment at /pvc/envs/<ENV_NAME>"
           resources:
             requests:
