@@ -1,0 +1,130 @@
+###############################################################################
+# CephFS Python environment builder Job — GROUP TEMPLATE (eidf105)
+#
+# CPU-only batch Job that fixes first-time CephFS PVC ownership (0755 root:root
+# -> <USER_ID>:<GROUP_ID> 2775) and builds a portable Python venv on /pvc
+# from a lockfile or requirements.txt stored on /data.
+# Copy this file, replace every <PLACEHOLDER>, then:
+#   kubectl -n eidf105ns create -f job.<you>.env-build.yaml
+#   kubectl -n eidf105ns get pods -l owner=<you> -w
+#   kubectl -n eidf105ns logs -f <pod-name>
+###############################################################################
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: env-build-<USERNAME_SAFE>-
+  labels:
+    kueue.x-k8s.io/queue-name: eidf105ns-user-queue
+    # Ownership labels — keep these: they record whose Job this is and
+    # what it's for (e.g. kubectl get jobs -l owner=<you>).
+    owner: "<USERNAME>"
+    project: "<RESEARCH_PROJECT>"
+    purpose: batch
+spec:
+  parallelism: 1
+  completions: 1
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 1800
+  template:
+    metadata:
+      labels:
+        app: env-build
+        owner: "<USERNAME>"            # kubectl get pods -l owner=<you>
+        project: "<RESEARCH_PROJECT>"
+        purpose: batch
+    spec:
+      restartPolicy: Never
+      # Run the main container as YOUR uid/gid so files written to /pvc and /data
+      # have matching ownership.
+      securityContext:
+        runAsUser: <USER_ID>
+        runAsGroup: <GROUP_ID>
+        runAsNonRoot: true
+      # Pre-provisioned read-only robot account for the group (harmless for
+      # Docker Hub pulls too).
+      imagePullSecrets:
+        - name: <PULL_SECRET>
+      # Newly provisioned csi-cephfs-sc PVCs mount as 0755 root:root, which
+      # blocks non-root containers with Permission denied. Mount ONLY /pvc here
+      # (never /data NFS) and chown the PVC root once to <USER_ID>:<GROUP_ID>.
+      initContainers:
+        - name: init-pvc-perms
+          image: busybox:1.36
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            runAsNonRoot: false
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              if [ "$(stat -c '%u:%g' /pvc)" != "<USER_ID>:<GROUP_ID>" ]; then
+                chown <USER_ID>:<GROUP_ID> /pvc
+                chmod 2775 /pvc
+              fi
+          volumeMounts:
+            - { name: pvc, mountPath: /pvc }
+      containers:
+        - name: env-build
+          image: python:3.12-slim
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: HOME
+              value: "/tmp"
+            # Keep uv's download/wheel cache in ephemeral pod /tmp so package
+            # build hardlinks/writes never touch NFS or persist stale wheels.
+            - name: UV_CACHE_DIR
+              value: "/tmp/uv-cache"
+            - name: UV_LINK_MODE
+              value: "copy"
+            # Install standalone Python onto /pvc so the venv works inside any
+            # container image regardless of the container's system Python.
+            - name: UV_PYTHON_INSTALL_DIR
+              value: "/pvc/python"
+            - name: PIP_NO_CACHE_DIR
+              value: "1"
+            # <SECRET_ENV_HOOK>
+          command: ["/bin/bash", "-ce"]
+          args:
+            - |
+              # Some cluster base images set HF_HUB_ENABLE_HF_TRANSFER=1 without
+              # installing hf_transfer; unset defensively.
+              unset HF_HUB_ENABLE_HF_TRANSFER
+
+              LOCK_PATH="<LOCK_FILE>"
+              if [ ! -f "${LOCK_PATH}" ]; then
+                echo "ERROR: Lock/requirements file not found: ${LOCK_PATH}" >&2
+                exit 1
+              fi
+
+              mkdir -p /pvc/envs /pvc/hf /pvc/cache /pvc/python /tmp/uv-pkg /tmp/uv-cache
+              python3 -m pip install --no-cache-dir --target /tmp/uv-pkg uv
+              export PYTHONPATH="/tmp/uv-pkg:${PYTHONPATH:-}"
+              export PATH="/tmp/uv-pkg/bin:${PATH}"
+
+              uv python install --no-bin 3.12
+              PY_BIN=$(ls -1 /pvc/python/cpython-3.12*/bin/python3 | head -n 1)
+              uv venv --clear -p "${PY_BIN}" "/pvc/envs/<ENV_NAME>"
+
+              cd "$(dirname "${LOCK_PATH}")"
+              uv pip install --python "/pvc/envs/<ENV_NAME>/bin/python" --requirement "${LOCK_PATH}"
+              echo "Built environment at /pvc/envs/<ENV_NAME>"
+          resources:
+            requests:
+              cpu: 4
+              memory: 16Gi
+            limits:
+              cpu: 4
+              memory: 16Gi
+          volumeMounts:
+            - { name: pvc, mountPath: /pvc }
+            - { name: nfs, mountPath: /data }
+      volumes:
+        - name: pvc
+          persistentVolumeClaim:
+            claimName: <PVC_NAME>
+        - name: nfs
+          nfs:
+            server: 10.24.2.112
+            path: /

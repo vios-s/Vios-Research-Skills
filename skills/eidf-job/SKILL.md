@@ -2,18 +2,19 @@
 name: eidf-job
 description: >-
   Use this skill when the user wants to create, edit, or debug a GPU
-  Kubernetes Job on the EIDF GPU Service (group eidf105, namespace
-  eidf105ns). Triggers include "run this on the cluster", "train on 2 H100s",
-  "make me a job yaml", "interactive pod", "serve this model with vllm",
-  "my job is Pending", or changing GPUs/memory/image in a
-  job.<user>.<project>.yaml, even without saying EIDF or Kubernetes. Fills the
-  group templates instead of writing YAML from memory. Do not use for
-  non-EIDF clusters or Slurm.
+  Kubernetes Job, a shared CephFS PVC, or a fast PVC-backed Python
+  environment on the EIDF GPU Service (group eidf105, namespace eidf105ns).
+  Triggers include "run this on the cluster", "train on 2 H100s", "make me a
+  job yaml", "interactive pod", "serve this model with vllm", "my job is
+  Pending", "NFS is slow / uv flock hangs", "create a PVC", or changing
+  GPUs/memory/image in a job.<user>.<project>.yaml, even without saying EIDF
+  or Kubernetes. Fills the group templates instead of writing YAML from
+  memory. Do not use for non-EIDF clusters or Slurm.
 license: MIT
 compatibility: Needs kubectl access to the EIDF GPU Service, normally from an eidf105 login VM.
 metadata:
   category: "Lab Operations"
-  version: "1.0.0"
+  version: "1.1.0"
   author: "VIOS Lab, University of Edinburgh (from vios-s/EIDF_Template)"
 ---
 
@@ -86,6 +87,8 @@ this SKILL.md:
 | PyTorch dev pod | `templates/PyTorch_Docker/job.template.yaml` |
 | vLLM serving | `templates/vllm/job.template.yaml` (+ `templates/vllm/service.template.yaml`) |
 | vLLM interactive | `templates/vllm/job.interactive.yaml` |
+| Shared CephFS PVC | `templates/PVC/pvc.template.yaml` |
+| PVC Python env builder | `templates/PVC/env-build.template.yaml` |
 
 Use these unless the user has a clone of
 [vios-s/EIDF_Template](https://github.com/vios-s/EIDF_Template) in the
@@ -177,6 +180,8 @@ trade-off in one sentence and move on; it's their job, not yours.
 | a shell to exec into (debug, dev, custom kernels) | `CUDA/job.interactive.yaml` | `interactive` |
 | an interactive PyTorch/conda dev pod | `PyTorch_Docker/job.template.yaml` | `interactive` |
 | serve an LLM with an OpenAI-compatible API | `vllm/job.template.yaml` (+ `vllm/service.template.yaml` if in-cluster access is needed) | `serving` |
+| create a shared CephFS RWX PVC for envs / caches | `PVC/pvc.template.yaml` | `storage` |
+| build/sync a Python env onto `/pvc` from a lockfile | `PVC/env-build.template.yaml` | `batch` |
 
 The `purpose` label is already correct inside each template — don't
 change it, it describes the template's job type.
@@ -212,6 +217,10 @@ Copy the template to `job.<username_safe>.<project>.yaml` and replace
 | `<PULL_SECRET>` | the group's ECIR read robot, `<group>-ecir-read-robot` (so `eidf105-ecir-read-robot`) — it must match the namespace's group, or the image pull fails long after the manifest is accepted |
 | `<COMMAND>` | the user's command (CUDA batch template; it sits in a YAML block scalar, so quotes inside it are safe) |
 | `<MODEL>` | HF model id (vllm template) |
+| `<PVC_NAME>` | legal RFC 1123 CephFS PVC name, e.g. `<username_safe>-shared` (PVC and env-build templates) |
+| `<PVC_SIZE>` | CephFS PVC storage request, e.g. `100Gi` (PVC template) |
+| `<ENV_NAME>` | target directory name under `/pvc/envs/`, e.g. `proj-cu126` (PVC env-build template) |
+| `<LOCK_FILE>` | container path on `/data` to `requirements.lock` or `requirements.txt`, e.g. `/data/users/ada_lovelace/proj/requirements.lock` (PVC env-build template) |
 | `<SECRET_ENV_HOOK>` | see Step 6 |
 
 A leftover `<ANYTHING>` makes kubectl reject the file or, worse, ships a
@@ -344,6 +353,39 @@ namespace, or fully occupied. In that case propose the fallback ladder
 explicit about the VRAM step-down (e.g. a model chosen for H200's 141GB
 may need a smaller batch, sharding, or quantization on an 80GB card) —
 let the user decide rather than silently downgrading.
+
+## Python environments and NFS performance
+
+**Never store Python `.venv`, conda `envs/`, or `uv`/`pip`/`hf` caches on
+NFS (`/data`).** NFS small-file metadata latency makes `uv`/`pip` installs
+orders of magnitude slower and login VMs mount NFS with `local_lock=none`,
+which can stall package-manager `flock` calls.
+
+Put code, lockfiles, datasets, and checkpoints on `/data`, and put Python
+environments and caches on a **ReadWriteMany CephFS PVC** (`csi-cephfs-sc`)
+mounted at `/pvc`:
+
+1. Create the PVC once with `templates/PVC/pvc.template.yaml` and wait until
+   `kubectl -n eidf105ns get pvc <PVC_NAME>` shows `Bound`.
+2. Build or rebuild `/pvc/envs/<ENV_NAME>` from a `/data/...` lockfile with
+   the CPU-only `templates/PVC/env-build.template.yaml` job. It includes a
+   one-time root `initContainer` (`init-pvc-perms`, mounting `/pvc` only)
+   because newly provisioned `csi-cephfs-sc` PVCs mount as `0755 root:root`
+   and otherwise reject non-root writes with `Permission denied`.
+3. In GPU Jobs, mount `claimName: <PVC_NAME>` at `/pvc`, set
+   `VIRTUAL_ENV=/pvc/envs/<ENV_NAME>`, prepend `/pvc/envs/<ENV_NAME>/bin` to
+   `PATH`, set `HF_HOME=/pvc/hf`, `TORCH_HOME=/pvc/cache/torch`,
+   `XDG_CACHE_HOME=/pvc/cache`, and `unset HF_HUB_ENABLE_HF_TRANSFER`
+   (base images like `rasin/apps:conda` set it without `hf_transfer`
+   installed).
+
+CephFS PVCs are **pod-only** (not visible on login VMs) and **not backed
+up**, so treat `/pvc` as rebuildable from `/data` lockfiles. On login VMs,
+put any lightweight IDE venv in `/tmp` (`rm -rf .venv` first, then
+`ln -sfn "/tmp/${USER}-venv" .venv`) and ignore `.venv` without a trailing
+slash in `.gitignore`. See
+[references/python-envs-and-nfs.md](references/python-envs-and-nfs.md) for
+the GPU Job mount YAML snippet, login-VM setup, and caveats.
 
 ## Editing an existing job.<user_safe>.<project>.yaml
 

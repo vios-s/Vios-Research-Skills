@@ -1,0 +1,25 @@
+###############################################################################
+# Shared CephFS PVC — GROUP TEMPLATE (eidf105) for the EIDF GPU Service
+#
+# Creates a ReadWriteMany (RWX) CephFS PersistentVolumeClaim for fast Python
+# virtual environments and model caches (avoiding NFS metadata/flock stalls).
+# Copy this file, replace every <PLACEHOLDER>, then:
+#   kubectl -n eidf105ns create -f pvc.<you>.<project>.yaml
+#   kubectl -n eidf105ns get pvc <PVC_NAME>
+###############################################################################
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: <PVC_NAME>
+  labels:
+    # Ownership labels — keep these so quota audits can identify the owner.
+    owner: "<USERNAME>"
+    project: "<RESEARCH_PROJECT>"
+    purpose: storage
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: <PVC_SIZE>
+  storageClassName: csi-cephfs-sc
