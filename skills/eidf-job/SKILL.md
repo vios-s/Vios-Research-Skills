@@ -357,11 +357,9 @@ let the user decide rather than silently downgrading.
 ## Python environments and NFS performance
 
 **Never store Python `.venv`, conda `envs/`, or `uv`/`pip`/`hf` caches on
-NFS (`/data`).** NFS small-file metadata latency makes environment creation
-and cold imports dramatically slower (measured on EIDF: `uv pip sync` of 90
-packages took `1043.24 s` on NFS vs `12.78 s` on a CephFS RWX PVC — **81.6×
-slower**), and login VMs mount NFS with `local_lock=none`, which can stall
-package-manager `flock` calls.
+NFS (`/data`).** NFS small-file metadata latency makes `uv`/`pip` installs
+orders of magnitude slower and login VMs mount NFS with `local_lock=none`,
+which can stall package-manager `flock` calls.
 
 Put code, lockfiles, datasets, and checkpoints on `/data`, and put Python
 environments and caches on a **ReadWriteMany CephFS PVC** (`csi-cephfs-sc`)
@@ -374,18 +372,20 @@ mounted at `/pvc`:
    one-time root `initContainer` (`init-pvc-perms`, mounting `/pvc` only)
    because newly provisioned `csi-cephfs-sc` PVCs mount as `0755 root:root`
    and otherwise reject non-root writes with `Permission denied`.
-3. In GPU Jobs, mount `claimName: <PVC_NAME>` at `/pvc`, prepend
-   `/pvc/envs/<ENV_NAME>/bin` to `PATH`, point `HF_HOME=/pvc/hf` and
-   `TORCH_HOME=/pvc/cache/torch`, and `unset HF_HUB_ENABLE_HF_TRANSFER`
+3. In GPU Jobs, mount `claimName: <PVC_NAME>` at `/pvc`, set
+   `VIRTUAL_ENV=/pvc/envs/<ENV_NAME>`, prepend `/pvc/envs/<ENV_NAME>/bin` to
+   `PATH`, set `HF_HOME=/pvc/hf`, `TORCH_HOME=/pvc/cache/torch`,
+   `XDG_CACHE_HOME=/pvc/cache`, and `unset HF_HUB_ENABLE_HF_TRANSFER`
    (base images like `rasin/apps:conda` set it without `hf_transfer`
    installed).
 
-Two reminders: CephFS PVCs are **pod-only** (not visible on login VMs) and
-**not backed up**, so treat `/pvc` as rebuildable from `/data` lockfiles. On
-login VMs, put any lightweight IDE venv in `/tmp` with a `.venv` symlink and
-ignore `.venv` without a trailing slash in `.gitignore`. See
+CephFS PVCs are **pod-only** (not visible on login VMs) and **not backed
+up**, so treat `/pvc` as rebuildable from `/data` lockfiles. On login VMs,
+put any lightweight IDE venv in `/tmp` (`rm -rf .venv` first, then
+`ln -sfn "/tmp/${USER}-venv" .venv`) and ignore `.venv` without a trailing
+slash in `.gitignore`. See
 [references/python-envs-and-nfs.md](references/python-envs-and-nfs.md) for
-full benchmarks, manifest snippets, and troubleshooting.
+the GPU Job mount YAML snippet, login-VM setup, and caveats.
 
 ## Editing an existing job.<user_safe>.<project>.yaml
 
