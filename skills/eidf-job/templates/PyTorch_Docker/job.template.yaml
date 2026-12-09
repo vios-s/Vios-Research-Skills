@@ -58,6 +58,7 @@ spec:
             # immediately instead of being buffered until exit.
             - name: PYTHONUNBUFFERED
               value: "1"
+            # Using a /pvc PVC? Point HF_HOME/TORCH_HOME there instead (SKILL.md).
             - name: HF_HOME
               value: "/data/users/<USERNAME>/hf-cache"
             - name: TORCH_HOME

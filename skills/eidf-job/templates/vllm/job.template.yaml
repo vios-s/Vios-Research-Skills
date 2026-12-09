@@ -58,6 +58,7 @@ spec:
               value: "1"
             - name: MODEL
               value: "<MODEL>"                      # e.g. Qwen/Qwen2.5-7B-Instruct
+            # Using a /pvc PVC? Point HF_HOME/TORCH_HOME there instead (SKILL.md).
             - name: HF_HOME
               value: "/data/users/<USERNAME>/hf-cache"   # persist weights on NFS
             - name: HF_XET_HIGH_PERFORMANCE

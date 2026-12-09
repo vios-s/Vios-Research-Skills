@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs kubectl access to the EIDF GPU Service, normally from an eidf105 login VM.
 metadata:
   category: "Lab Operations"
-  version: "1.2.0"
+  version: "1.2.1"
   author: "VIOS Lab, University of Edinburgh (from vios-s/EIDF_Images)"
 ---
 
@@ -56,6 +56,20 @@ The skill generalises though: EIDF naming is regular, group code `eidfXXX`
 → namespace `eidfXXXns` → kueue queue `eidfXXXns-user-queue`. If the user
 belongs to a different EIDF group, swap all of those *consistently*
 (including the hardcoded `eidf105ns` strings inside the templates).
+
+Two more values are per group, do **not** follow the naming chain, and
+fail quietly when wrong, so check both for any group other than eidf105:
+
+- **NFS server.** The templates hardcode eidf105's `10.24.2.112`. Other
+  groups have their own share (eidf098 uses `10.24.6.66`). A wrong IP
+  leaves the pod stuck in `ContainerCreating` on a mount error. Take the
+  IP from a job yaml that already works for the user or a teammate
+  (`grep -h 'server:' job.*.yaml`), or from a pod that is running now
+  (`kubectl -n <ns> get pods -o jsonpath='{..nfs.server}'`). If you
+  find neither, ask the user.
+- **Pull secret.** `<group>-ecir-read-robot` is eidf105's convention, not
+  a rule. List what the namespace actually has and use one of them:
+  `kubectl -n <ns> get secrets --field-selector type=kubernetes.io/dockerconfigjson`.
 
 The `project` label is **not** part of that chain. It is the user's
 research project and cannot be derived from anything — see Step 2.
@@ -210,7 +224,7 @@ Copy the template to `job.<username_safe>.<project>.yaml` and replace
 | `<USERNAME_SAFE>` | the same account folded to a legal resource name: lowercase, `_` and `.` → `-` (so `ada_lovelace` → `ada-lovelace`). Fills `generateName` and the Service `name` |
 | `<USER_ID>` / `<GROUP_ID>` | from `id -u` / `id -g` |
 | `<RESEARCH_PROJECT>` | the research project from Step 2 (e.g. `mri_recon`) — ask, never derive from the namespace |
-| `<PULL_SECRET>` | the group's ECIR read robot, `<group>-ecir-read-robot` (so `eidf105-ecir-read-robot`) — it must match the namespace's group, or the image pull fails long after the manifest is accepted |
+| `<PULL_SECRET>` | the group's ECIR read robot, `<group>-ecir-read-robot` (so `eidf105-ecir-read-robot`) — it must exist in the namespace, or the image pull fails long after the manifest is accepted. Other groups: see "Which namespace?" |
 | `<COMMAND>` | the user's command (CUDA batch template; it sits in a YAML block scalar, so quotes inside it are safe) |
 | `<MODEL>` | HF model id (vllm template) |
 | `<PVC_NAME>` | legal RFC 1123 CephFS PVC name, e.g. `<username_safe>-shared` (PVC and env-build templates) |
@@ -371,7 +385,8 @@ mounted at `/pvc`:
    and otherwise reject non-root writes with `Permission denied`.
 3. In GPU Jobs, mount `claimName: <PVC_NAME>` at `/pvc`, set
    `VIRTUAL_ENV=/pvc/envs/<ENV_NAME>`, prepend `/pvc/envs/<ENV_NAME>/bin` to
-   `PATH`, set `HF_HOME=/pvc/hf`, `TORCH_HOME=/pvc/cache/torch`,
+   `PATH`, set `HF_HOME=/pvc/hf`, `TORCH_HOME=/pvc/cache/torch` (replacing
+   the templates' `/data` values for these two),
    `XDG_CACHE_HOME=/pvc/cache`, and `unset HF_HUB_ENABLE_HF_TRANSFER`
    (base images like `rasin/apps:conda` set it without `hf_transfer`
    installed).
