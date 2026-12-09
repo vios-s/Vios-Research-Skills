@@ -14,7 +14,7 @@ license: MIT
 compatibility: Needs kubectl access to the EIDF GPU Service, normally from an eidf105 login VM.
 metadata:
   category: "Lab Operations"
-  version: "1.2.1"
+  version: "1.2.2"
   author: "VIOS Lab, University of Edinburgh (from vios-s/EIDF_Images)"
 ---
 
@@ -227,6 +227,7 @@ Copy the template to `job.<username_safe>.<project>.yaml` and replace
 | `<PULL_SECRET>` | the group's ECIR read robot, `<group>-ecir-read-robot` (so `eidf105-ecir-read-robot`) — it must exist in the namespace, or the image pull fails long after the manifest is accepted. Other groups: see "Which namespace?" |
 | `<COMMAND>` | the user's command (CUDA batch template; it sits in a YAML block scalar, so quotes inside it are safe) |
 | `<MODEL>` | HF model id (vllm template) |
+| `<SERVE_NAME>` | a name unique to this vLLM server, e.g. `<username_safe>-qwen7b`; ties the Job to its own Service (vllm template + service) |
 | `<PVC_NAME>` | legal RFC 1123 CephFS PVC name, e.g. `<username_safe>-shared` (PVC and env-build templates) |
 | `<PVC_SIZE>` | CephFS PVC storage request, e.g. `100Gi` (PVC template) |
 | `<ENV_NAME>` | target directory name under `/pvc/envs/`, e.g. `proj-cu126` (PVC env-build template) |

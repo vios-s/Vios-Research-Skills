@@ -3,15 +3,15 @@
 #
 # Gives the pod a stable in-cluster name so you don't have to look up the
 # random pod name every time. Port-forward the Service instead of the pod:
-#   kubectl -n eidf105ns port-forward svc/vllm-<USERNAME_SAFE> 8000:8000
+#   kubectl -n eidf105ns port-forward svc/vllm-<SERVE_NAME> 8000:8000
 #
-# The selector matches the Job's pod labels (app: vllm, owner: <USERNAME>),
-# so one Service per user won't clash with others.
+# The selector matches only the pod with vllm-instance: <SERVE_NAME>, so a
+# second model server gets its own Service instead of sharing this one.
 ###############################################################################
 apiVersion: v1
 kind: Service
 metadata:
-  name: vllm-<USERNAME_SAFE>
+  name: vllm-<SERVE_NAME>
   labels:
     app: vllm
     owner: "<USERNAME>"
@@ -19,7 +19,7 @@ spec:
   type: ClusterIP
   selector:
     app: vllm
-    owner: "<USERNAME>"
+    vllm-instance: <SERVE_NAME>
   ports:
     - name: http
       port: 8000

@@ -48,6 +48,7 @@ FILL = {
     "<PULL_SECRET>": "eidf105-ecir-read-robot",
     "<COMMAND>": "python train.py",
     "<MODEL>": "Qwen/Qwen2.5-7B-Instruct",
+    "<SERVE_NAME>": f"{SAFE}-qwen7b",
     "<PVC_NAME>": f"{SAFE}-shared",
     "<PVC_SIZE>": "100Gi",
     "<ENV_NAME>": "proj-cu126",
