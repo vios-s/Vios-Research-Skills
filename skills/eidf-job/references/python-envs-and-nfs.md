@@ -6,6 +6,8 @@ Keep source code, lockfiles, datasets, and checkpoints on `/data` (NFS). Put Pyt
 
 Create the PVC (`templates/PVC/pvc.template.yaml`) and build `/pvc/envs/<ENV_NAME>` (`templates/PVC/env-build.template.yaml`), then mount `<PVC_NAME>` alongside `dshm` and `nfs` in GPU Jobs:
 
+A fresh `csi-cephfs-sc` PVC is owned by `root` with mode 0755, so a non-root GPU Job cannot write to it. If env-build has not run on the PVC yet, also copy env-build's `init-pvc-perms` init container (with its requests and limits) into the Job's `spec.template.spec`. It mounts only `/pvc` and does nothing once the PVC is already owned by you.
+
 ```yaml
           env:
             - name: PYTHONUNBUFFERED

@@ -33,6 +33,7 @@ spec:
     metadata:
       labels:
         app: vllm
+        vllm-instance: <SERVE_NAME>    # service.template.yaml selects on this
         owner: "<USERNAME>"            # kubectl get pods -l owner=<you>
         project: "<RESEARCH_PROJECT>"
         purpose: serving
