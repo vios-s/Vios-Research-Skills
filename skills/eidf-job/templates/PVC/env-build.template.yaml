@@ -61,6 +61,12 @@ spec:
                 chown <USER_ID>:<GROUP_ID> /pvc
                 chmod 2775 /pvc
               fi
+          # Needed: the namespace ResourceQuota rejects any pod whose
+          # containers (init included) lack requests/limits. Without this
+          # the Job is admitted but no pod is ever created (FailedCreate).
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits:   { cpu: 100m, memory: 64Mi }
           volumeMounts:
             - { name: pvc, mountPath: /pvc }
       containers:

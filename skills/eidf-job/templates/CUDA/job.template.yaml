@@ -55,6 +55,7 @@ spec:
             # immediately instead of being buffered until exit.
             - name: PYTHONUNBUFFERED
               value: "1"
+            # Using a /pvc PVC? Point HF_HOME/TORCH_HOME there instead (SKILL.md).
             - name: HF_HOME
               value: "/data/users/<USERNAME>/hf-cache"
             - name: TORCH_HOME
@@ -70,7 +71,7 @@ spec:
           #       name: my-env
           # <SECRET_ENV_HOOK>
           command: ["/bin/bash", "-c"]
-          # Literal block scalar, NOT args: ["<COMMAND>"]. In the flow form the
+          # Literal block scalar, NOT args: ["..."]. In the flow form the
           # command sits inside double quotes, so any command containing one of
           # its own — `python -c "print(1)"`, entirely ordinary — closes the
           # string early and produces invalid YAML that kubectl rejects. A block
