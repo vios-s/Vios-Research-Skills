@@ -58,7 +58,7 @@ Every visible string lives in `js/strings/en.js` and `zh.js` (keys referenced by
 ## 7. Deploy (GitHub Pages)
 
 1. Settings > Pages > Source: GitHub Actions (or `gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`).
-2. Push to `main`. `.github/workflows/pages.yml` checks that dependencies were fetched and no placeholder remains, then publishes only `index.html`, `404.html`, `sitemap.xml`, `.nojekyll`, `assets/`, `css/`, `js/`, `vendor/`.
+2. Push to `main`. `.github/workflows/pages.yml` checks that dependencies were fetched and no placeholder remains, then publishes only `index.html`, `.nojekyll`, `assets/`, `css/`, `js/`, `vendor/`, and `404.html`, `sitemap.xml`, `robots.txt` if they exist (a noindex page deletes `sitemap.xml`).
 3. Check the live URL: page, `?lang=zh`, PDF, fonts, images, sitemap, a made-up path for the 404 page.
 
 `docs/` (brief, source notes), `.claude/` and `tools/.cache/` are in `.gitignore`: internal working files never belong in a public repository.

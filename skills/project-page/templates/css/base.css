@@ -257,7 +257,7 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 .lang-toggle:active { transform: translateY(1px); }
 .lang-toggle [data-lang-opt] { transition: color var(--dur-fast) var(--ease); }
 .lang-toggle [data-lang-opt].is-active { color: var(--text); }
-.lang-toggle__sep { color: var(--stroke-2); }
+.lang-toggle__sep { color: var(--mark-faint); } /* decorative glyph, aria-hidden, data-contrast="by-design" */
 
 /* ---------- Brand mark (ring with a travelling dot) ---------- */
 .mark { width: 24px; height: 24px; flex: none; }
@@ -443,7 +443,7 @@ html.menu-open { overflow: hidden; }
 }
 .rail__tick:hover::after { background: var(--text-muted); transform: scaleX(1.5); }
 .rail__tick[aria-current="step"]::after { background: var(--accent); transform: scaleX(2); }
-.rail__tick.is-past::after { background: var(--text-faint); }
+.rail__tick.is-past::after { background: var(--mark-faint); }
 .rail__label {
   position: absolute;
   right: calc(100% + var(--space-75));
@@ -916,7 +916,8 @@ em.accent .tw.is-lit { color: var(--accent); }
   transform-origin: top center;
 }
 .stages::after { background: var(--accent); transform: scaleY(var(--progress)); transition: transform 900ms var(--ease); }
-.stage { position: relative; transition: opacity var(--dur-base) var(--ease); }
+.stage { position: relative; }
+.stage__name, .stage__col dd { transition: color var(--dur-base) var(--ease); }
 .stage__marker { position: absolute; left: calc(var(--space-500) * -1); top: var(--space-50); width: 11px; height: 11px; }
 .stage__dot {
   display: block;
@@ -944,8 +945,13 @@ em.accent .tw.is-lit { color: var(--accent); }
 .stage.is-current .stage__dot { background: var(--accent); }
 .stage.is-reached .stage__num,
 .stages:not([data-active]) .stage__num { color: var(--accent); }
-/* Deck: the current stage is highlighted, the others stay readable */
-.stages[data-active] .stage:not(.is-current) { opacity: 0.38; }
+/* Deck: the current stage is marked by its filled dot, accent number and
+   full strength text. The others step down in colour, never by group
+   opacity, so their text keeps at least 4.5:1 (muted on the background) */
+.stage.is-current .stage__num { color: var(--accent); }
+.stages[data-active] .stage:not(.is-current) .stage__num { color: var(--text-faint); }
+.stages[data-active] .stage:not(.is-current) .stage__name,
+.stages[data-active] .stage:not(.is-current) .stage__col dd { color: var(--text-muted); }
 
 @media (min-width: 768px) {
   .stages {
@@ -1021,7 +1027,7 @@ em.accent .tw.is-lit { color: var(--accent); }
   border-radius: var(--radius-full);
   color: var(--text-muted);
 }
-.chip__dot { flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--text-faint); }
+.chip__dot { flex: none; width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--mark-faint); }
 .chip__dot--accent { background: var(--accent); }
 
 /* =========================================================================

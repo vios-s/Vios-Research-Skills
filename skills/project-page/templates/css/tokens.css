@@ -72,7 +72,8 @@
 
   --text: #F4F2EC;
   --text-muted: #9B9B9B;
-  --text-faint: #6B6B6B;
+  --text-faint: #868686;  /* smallest text step: 5.77:1 on --bg, 4.53:1 on --surface-3 */
+  --mark-faint: #6B6B6B;  /* non-text marks only (past rail ticks, chip dots): 3.94:1 */
 
   /* Derived (alpha versions of the tokens above, for overlays and states) */
   --text-dim: rgb(244 242 236 / 0.3);      /* tagline reveal resting tone */

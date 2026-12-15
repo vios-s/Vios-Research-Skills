@@ -22,13 +22,16 @@ Colour (dark theme, all flat):
 | `--bg` | `#000000` | page |
 | `--surface-1/2/3` | `#131209`, `#181818`, `#1F1F1F` | raised surfaces, hovers |
 | `--stroke-1/2` | `#272727`, `#313131` | 1px rules and borders |
-| `--text`, `--text-muted`, `--text-faint` | `#F4F2EC`, `#9B9B9B`, `#6B6B6B` | three text levels only |
+| `--text`, `--text-muted`, `--text-faint` | `#F4F2EC`, `#9B9B9B`, `#868686` | three text levels only: 18.76, 7.56 and 5.77 to 1 on `--bg`; faint stays at least 4.53:1 on every surface |
+| `--mark-faint` | `#6B6B6B` | non-text marks only (past rail ticks, chip dots): 3.94:1, never text |
 | `--accent` | `#F5B860` | the single accent: primary button, active states, travelling pulse |
 | `--hue-a/b/c` | amber, teal, violet | parallel things (three agents, three groups, three branches) |
 | `--ok` | `#8FE3A1` | normal, healthy, verified |
 | `--danger` | `#FF6A55` | failure, refuted |
 | `--flag` | `#F5B860` | flagged for review |
 | `--fix` | `#5FD4C2` | corrected |
+
+Every text use reaches 4.5:1 on its own surface (3:1 at 24px and up). De-emphasise by colour (muted, faint), never by group opacity on readable text: `dev/audit.js` multiplies ancestor opacity in and reports `CONTRAST FAIL`.
 
 The four state colours have a fixed meaning on every panel (see `explaining-science-simply.md`, technique 6). Colour is never the only carrier of meaning: pair it with a label or a shape. No gradients on sections or cards; soft glows are allowed inside diagrams and as an image mask.
 

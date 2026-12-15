@@ -31,7 +31,9 @@ On `index.html`, in the browser console, at every size in the matrix:
 await import('./dev/audit.js').then(m => m.both())
 ```
 
-It visits every panel in both languages and reports per panel: text extent against the viewport (`OVER` if text leaves the panel or runs under the nav), title size and line count, mount size, `PHOTO-TEXT FAIL` for any photograph overlapping a text box (unless the frame is marked `data-photo-overlay="by-design"`), and `MIN-TEXT FAIL` for any visible text rendered under 12px, SVG text included. The target is a report with no `OVER`, no `FAIL`, every title at most two lines, and every mount at a size the module fills.
+It visits every panel in both languages and reports per panel: text extent against the viewport (`OVER` if text leaves the panel or runs under the nav), title size and line count, mount size, `PHOTO-TEXT FAIL` for any photograph overlapping a text box (unless the frame is marked `data-photo-overlay="by-design"`), and `MIN-TEXT FAIL` for any visible text rendered under 12px, SVG text included. `CONTRAST FAIL` lists visible text below 4.5:1 (3:1 at 24px and up) at the panel's first and last step, with the colour multiplied through every ancestor's opacity (group opacity used for dimming is the usual cause) against the nearest opaque background; decorative glyphs opt out with `data-contrast="by-design"`. A `chrome:` line covers the nav and rail. The target is a report with no `OVER`, no `FAIL`, every title at most two lines, and every mount at a size the module fills.
+
+When an automated or outside review arrives on the pull request, reproduce each finding before fixing it and record the before and after measurement; add a check here or to the audit for every finding that was real.
 
 ## The hero probe
 
@@ -56,7 +58,9 @@ If a fix is needed, prefer moving the image below the headline and cropping its 
 - [ ] Boots in deck mode with no console errors or warnings from the page's own code.
 - [ ] One wheel flick moves exactly one step, including fast trackpad flicks with inertia.
 - [ ] Keys: `ArrowDown/Up`, `PageDown/Up`, `Space`, `Shift+Space`, `Home`, `End`.
-- [ ] Touch swipe on a touch device or emulation.
+- [ ] Touch swipe on a touch device or emulation: one swipe moves exactly one step.
+- [ ] Tap test on a real tablet in deck mode: a tap on a nav link, the language toggle and the motion toggle fires once (the touch Observer needs `allowClicks: true`; synthetic events on a desktop only approximate this).
+- [ ] Leave a panel and come back by step, by `immediate` jump and by hash link: anything measured and stored inline (the hero's `--hero-h1-bottom`, the photo box top) is unchanged. Transitions clear only the properties they set, never `clearProps: 'all'`.
 - [ ] Every multi-step panel: forwards through every step, backwards through every step, jump to it from the rail and the nav, rapid flicks in both directions. No stuck or half-finished state.
 - [ ] Hash deep links: `index.html#<id>` opens that panel settled; the hash follows the reader. Deep links and `immediate` jumps must not depend on a tween finishing: load a deep link in a background tab, then switch to it, and it must already be settled.
 - [ ] No other panel shows through: inactive panels have `opacity: 0` as well as `visibility: hidden` (a child with its own `visibility: visible` shows through a hidden parent).

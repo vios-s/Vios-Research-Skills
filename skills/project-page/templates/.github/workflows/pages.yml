@@ -32,13 +32,20 @@ jobs:
           for f in vendor/gsap.min.js vendor/Observer.min.js assets/fonts/Geist-Variable.woff2 assets/fonts/Newsreader-Variable.woff2; do
             test -s "$f" || { echo "missing $f: run python tools/fetch-deps.py and commit the result"; exit 1; }
           done
-          if grep -rl '{{[A-Z_0-9]*}}' index.html 404.html sitemap.xml js/strings; then
+          # sitemap.xml (deleted for a noindex page), 404.html and robots.txt
+          # are optional: check and publish them only if they exist
+          files="index.html js/strings"
+          for f in 404.html sitemap.xml robots.txt; do if [ -e "$f" ]; then files="$files $f"; fi; done
+          if grep -rl '{{[A-Z_0-9]*}}' $files; then
             echo "unreplaced {{PLACEHOLDER}} values in the files above"; exit 1
           fi
       - name: Assemble site
         run: |
           mkdir _site
-          cp -r index.html 404.html sitemap.xml .nojekyll assets css js vendor _site/
+          cp -r index.html .nojekyll assets css js vendor _site/
+          for f in 404.html sitemap.xml robots.txt; do
+            if [ -e "$f" ]; then cp "$f" _site/; else echo "optional $f not present, skipped"; fi
+          done
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

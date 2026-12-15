@@ -199,6 +199,10 @@ export default {
       tl = null;
       const target = TARGET[i];
       const vis = OPACITY(i);
+      // Everything a killed tween may have left halfway is set again here,
+      // the scene's own opacity included (the reduced-motion crossfade
+      // animates it), so render(i) is complete from any state
+      if (gsap) gsap.set(scene, { opacity: 1 }); else scene.style.opacity = 1;
       if (!gsap || !animate) {
         Object.assign(st, target);
         apply();

@@ -201,6 +201,11 @@ export function createDeck({
     return true;
   }
 
+  // Only the inline properties the panel transition sets. Never 'all': that
+  // also deletes custom properties other code stores on the panel (the
+  // hero's measured --hero-h1-bottom, for one).
+  const PANEL_PROPS = 'opacity,visibility,transform';
+
   function panelTo(i, s, direction, { source, immediate = false } = {}) {
     const from = panels[index];
     const to = panels[i];
@@ -226,12 +231,12 @@ export function createDeck({
     if (gsap && !immediate) {
       gsap.killTweensOf([from.el, to.el]);
       if (reducedMotion) {
-        gsap.to(from.el, { autoAlpha: 0, duration: 0.3, ease: 'none', onComplete: () => gsap.set(from.el, { clearProps: 'all' }) });
+        gsap.to(from.el, { autoAlpha: 0, duration: 0.3, ease: 'none', onComplete: () => gsap.set(from.el, { clearProps: PANEL_PROPS }) });
         gsap.fromTo(to.el, { autoAlpha: 0, y: 0 }, { autoAlpha: 1, duration: 0.3, ease: 'none', clearProps: 'transform', onUpdate: focusOnce, onComplete: focusOnce });
       } else {
         gsap.to(from.el, {
           autoAlpha: 0, y: -48 * direction, duration: 0.75, ease: 'power2.inOut',
-          onComplete: () => gsap.set(from.el, { clearProps: 'all' }),
+          onComplete: () => gsap.set(from.el, { clearProps: PANEL_PROPS }),
         });
         gsap.fromTo(to.el, { autoAlpha: 0, y: 72 * direction }, {
           autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', delay: 0.12, clearProps: 'transform',
@@ -241,7 +246,7 @@ export function createDeck({
       enterItems(to, reducedMotion ? 0 : 0.28);
     } else if (gsap) {
       gsap.killTweensOf([from.el, to.el]);
-      gsap.set(from.el, { clearProps: 'all' });
+      gsap.set(from.el, { clearProps: PANEL_PROPS });
       gsap.set(to.el, { autoAlpha: 1, clearProps: 'transform' });
       settleItems(from);
       settleItems(to);
@@ -325,6 +330,10 @@ export function createDeck({
         type: 'touch',
         tolerance: 24,
         preventDefault: true,
+        // preventDefault on touchmove can swallow the click of a tap that
+        // moved a little; allowClicks re-dispatches it on release when no
+        // native click arrived (and does nothing when one did)
+        allowClicks: true,
         onPress: () => { swiped = false; },
         onUp: () => { if (!swiped) { swiped = true; next('touch'); } },   // finger moved up: forward
         onDown: () => { if (!swiped) { swiped = true; prev('touch'); } }, // finger moved down: back

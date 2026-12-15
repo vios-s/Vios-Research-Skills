@@ -69,7 +69,7 @@ References in this repository:
 One subsection per panel: eyebrow, heading (with the accent phrase marked), body, the diagram's steps with each step's caption (title + one or two sentences), the text summary for crawlers and screen readers, and the "Illustration" label where needed.
 
 ## 4. Visual system
-Base: `third_party/landing-page-design/UPSTREAM_SKILL.md` Part B, with the overrides in the project-page skill's `references/visual-system.md`. Record here: typefaces, accent colour, the four state colours, surfaces, strokes, text colours, easing curve, and any project-specific exception.
+Base: `third_party/landing-page-design/UPSTREAM_SKILL.md` Part B, with the overrides in the project-page skill's `references/visual-system.md`. Record here: typefaces, accent colour, the four state colours, surfaces, strokes, text colours (each text level at least 4.5:1 on every surface it sits on; dimming by colour, never by group opacity on text), easing curve, and any project-specific exception.
 
 ## 4b. Imagery
 | File (`assets/img/`) | Size | Panel and placement | Prompt summary |
