@@ -1,20 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
-  <!-- Stand-in for a photograph. Replace each use with a real image (webp,
-       see references/image-generation.md). Bright subject, dark negative
-       space: the same exposure rule the real image must follow. -->
+  <!-- Stand-in for a photograph on the dark theme. Replace each use with a
+       real image (webp, see references/image-generation.md). Bright subject,
+       its own negative space in the page colour (the dark theme background token) so
+       masked edges meet the page. The light theme swaps in
+       placeholder-light.svg through data-src-light. An <img> cannot read
+       the page's tokens, so the palette is declared once here. -->
+  <style>
+    svg { --bg: #000000; --accent: #F5B860; --line: #F4F2EC; }
+    .bg { fill: var(--bg); }
+    .glow-a { stop-color: var(--accent); stop-opacity: .9; }
+    .glow-b { stop-color: var(--accent); stop-opacity: .25; }
+    .glow-c { stop-color: var(--bg); stop-opacity: 0; }
+    .rings { fill: none; stroke: var(--line); stroke-opacity: .55; }
+    .dot { fill: var(--line); }
+  </style>
   <defs>
     <radialGradient id="glow" cx="62%" cy="55%" r="45%">
-      <stop offset="0" stop-color="#F5B860" stop-opacity="0.9"/>
-      <stop offset="0.45" stop-color="#F5B860" stop-opacity="0.25"/>
-      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+      <stop class="glow-a" offset="0"/>
+      <stop class="glow-b" offset="0.45"/>
+      <stop class="glow-c" offset="1"/>
     </radialGradient>
   </defs>
-  <rect width="1600" height="900" fill="#000"/>
+  <rect class="bg" width="1600" height="900"/>
   <rect width="1600" height="900" fill="url(#glow)"/>
-  <g fill="none" stroke="#F4F2EC" stroke-opacity="0.55">
+  <g class="rings">
     <circle cx="990" cy="495" r="120"/>
     <circle cx="990" cy="495" r="210" stroke-opacity="0.3"/>
     <circle cx="990" cy="495" r="300" stroke-opacity="0.15"/>
   </g>
-  <circle cx="990" cy="285" r="10" fill="#F4F2EC"/>
+  <circle class="dot" cx="990" cy="285" r="10"/>
 </svg>

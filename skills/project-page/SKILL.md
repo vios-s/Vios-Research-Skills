@@ -41,13 +41,13 @@ Do not invoke for:
 
 ## Workflow
 
-1. **Intake.** Settle the decisions that are expensive to change later, in the first exchange: readers and devices, the one source document, paged deck or scroll, two or three reference sites and what is liked about each, languages, tone, public or private and indexed or not, final repository and domain, what happens under reduced motion, and the single call to action. Questions and defaults: `references/intake-and-brief.md`.
+1. **Intake.** Settle the decisions that are expensive to change later, in the first exchange: readers and devices, the one source document, paged deck or scroll, two or three reference sites and what is liked about each, languages, tone, light theme, dark theme or both with a toggle (and which a first visit shows), public or private and indexed or not, final repository and domain, what happens under reduced motion, and the single call to action. Questions and defaults: `references/intake-and-brief.md`.
 2. **Brief.** Write `docs/brief.md` from the template in the same file before any code: content rules, panel map with step counts, copy budget, visual tokens, imagery table, viz module contract, definition of done. Get the user to confirm the panel map. Everyone (you and any subagent) builds from this file.
 3. **Scaffold.** Copy `templates/` into the new repository, run `python tools/fetch-deps.py`, serve the folder, and confirm the starter boots in deck mode with no console errors. Replace the `{{PLACEHOLDERS}}`. Setup and conventions: `templates/STARTER.md`; dependencies and licences: `references/dependencies.md`.
 4. **Panels and copy.** One idea per panel. For each panel write the heading (at most 12 words, one accent phrase), at most two short sentences of body, and a plain text summary of its diagram. Apply the techniques and the before/after examples in `references/explaining-science-simply.md`. Write English and Chinese together; check both against the copy budget in `references/visual-system.md`.
 5. **Diagram modules.** For every abstract claim, a module in `js/viz/<name>.js` that builds up one step at a time and answers "what does this explain?". Follow the contract, `render(step)` rule and harness in `references/deck-and-viz-contract.md`, and the motion rules in `references/motion.md`. Start from `templates/js/viz/example-steps.js`.
 6. **Imagery.** Every panel carries a visual: a diagram or a photograph shown at full strength in its own area. Brief the image model, then check exposure numerically: `references/image-generation.md`.
-7. **Review loop.** Run `dev/audit.js` and `dev/hero-probe.js` in both languages at every viewport in the matrix, step every panel forwards, backwards and by jumps, and watch every animation in a visible browser window: `references/qa-checklist.md`. With subagents, follow `references/orchestration.md`.
+7. **Review loop.** Run `dev/audit.js` and `dev/hero-probe.js` in both languages and both themes at every viewport in the matrix, step every panel forwards, backwards and by jumps, and watch every animation in a visible browser window: `references/qa-checklist.md`. With subagents, follow `references/orchestration.md`.
 8. **SEO.** Decide indexing, then metadata, hreflang, JSON-LD with only real authors, crawlable text for every diagram, sitemap, social card: `references/seo-and-deploy.md`.
 9. **Deploy.** Confirm who owns the repository and which Pages mode it uses before writing canonical URLs, then push and deploy with the bundled Actions workflow.
 10. **Live check.** Re-run the checks on the live URL: page, other language, PDF, fonts, images, sitemap, 404 status, title, description, canonical.
@@ -68,6 +68,7 @@ Do not invoke for:
 - **Writing the page from the abstract downwards.** The abstract is written for experts; a project page starts from the reader's question, not from the method's name.
 - **Shrinking type to fit long copy.** The fix is fewer words. The budget is a number in the brief, not a feeling.
 - **Dim photographs behind text.** A dark page does not need dark images; images at 20 to 45 percent opacity under text become unreadable smudges. Bright subject, own area, opacity 1.
+- **Defaulting to a dark page without asking.** Dark is a choice, not a default: ask at intake, build on semantic tokens from the first commit, and ship both themes unless the brief says otherwise. Retrofitting a second theme touches every hard-coded colour, mask, SVG fill and image.
 - **Decorative particles and loops.** A pretty field of dots that explains nothing confuses newcomers; tie it to labelled stages or remove it.
 - **Separate timelines for parts of one object.** A line and the dot at its head animated separately drift apart; drive both from one progress value.
 - **Changing a diagram's direction without re-reading the copy.** "Above", "below", "next", "higher" in the text silently invert.
@@ -82,7 +83,7 @@ Do not invoke for:
 |---|---|
 | `references/intake-and-brief.md` | Intake questions with defaults, and a fill-in brief template |
 | `references/explaining-science-simply.md` | The core principle: techniques, rewrite table, ten-second test |
-| `references/visual-system.md` | Tokens, Latin and CJK typography, imagery rules, copy budget |
+| `references/visual-system.md` | Tokens for both themes with contrast ratios, Latin and CJK typography, imagery rules, copy budget |
 | `references/deck-and-viz-contract.md` | Deck interaction model, viz module contract, authoring rules, harness |
 | `references/motion.md` | Animation principles, reduced motion policy, visible-browser verification |
 | `references/image-generation.md` | Briefing an image model, exposure checks, placement |

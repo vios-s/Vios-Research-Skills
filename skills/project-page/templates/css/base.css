@@ -65,7 +65,7 @@ ul[role="list"], ol[role="list"] { list-style: none; }
 h1, h2, h3, h4, h5, h6 { font-weight: var(--weight-semibold); overflow-wrap: break-word; }
 p { overflow-wrap: break-word; }
 sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
-::selection { background: var(--accent); color: var(--bg); }
+::selection { background: var(--accent); color: var(--on-accent); }
 [hidden] { display: none !important; }
 
 /* Focus ring (keyboard only) */
@@ -197,7 +197,7 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
   transition: transform var(--dur-base) var(--ease);
 }
 .btn:hover .btn__icon { transform: translate(2px, -2px); }
-.btn--primary { background: var(--accent); color: var(--bg); }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
 .btn--primary:hover { box-shadow: 0 0 0 4px var(--accent-soft); transform: translateY(-1px); }
 .btn--primary:active { transform: scale(0.98); box-shadow: 0 0 0 2px var(--accent-soft); }
 .btn--ghost { background: transparent; border-color: var(--stroke-2); color: var(--text); }
@@ -210,7 +210,7 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
   position: absolute;
   inset: var(--space-75) var(--space-100);
   border-radius: var(--radius-full);
-  background: rgb(0 0 0 / 0.18);
+  background: var(--accent-shade);
   animation: skeleton 1.4s var(--ease) infinite;
 }
 @keyframes skeleton { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
@@ -255,6 +255,32 @@ sup { font-size: var(--text-xs); line-height: 0; vertical-align: super; }
 .motion-toggle--labelled { padding: 0 var(--space-200); border-color: var(--stroke-2); }
 @media (max-width: 767.98px) { .nav__actions > .motion-toggle { display: none; } }
 .lang-toggle:active { transform: translateY(1px); }
+/* Theme toggle: sun while dark (switches to light), moon while light;
+   aria-pressed="true" means the light theme is on */
+/* Set for one style flush by js/theme.js: the theme changes in one frame */
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-100);
+  min-width: var(--space-500);
+  height: var(--space-500);
+  padding: 0 var(--space-100);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  color: var(--text-muted);
+  background: transparent;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.theme-toggle:hover { background: var(--surface-3); color: var(--text); }
+.theme-toggle:active { transform: translateY(1px); }
+.theme-toggle__icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle__icon--moon { display: none; }
+[data-theme="light"] .theme-toggle__icon--sun { display: none; }
+[data-theme="light"] .theme-toggle__icon--moon { display: block; }
+.theme-toggle--labelled { padding: 0 var(--space-200); border-color: var(--stroke-2); }
+@media (max-width: 767.98px) { .nav__actions > .theme-toggle { display: none; } }
 .lang-toggle [data-lang-opt] { transition: color var(--dur-fast) var(--ease); }
 .lang-toggle [data-lang-opt].is-active { color: var(--text); }
 .lang-toggle__sep { color: var(--mark-faint); } /* decorative glyph, aria-hidden, data-contrast="by-design" */
@@ -608,15 +634,16 @@ html.is-deck body {
   position: absolute;
   inset: 0;
   z-index: -2;
-  /* Full strength photograph; its own black left side carries the headline.
-     Only a soft edge mask fades it into the page. */
+  /* Full strength photograph. Masks here and below fade the image to
+     transparent (var(--mask) is mask alpha, not a colour), so its edges meet
+     the page background of either theme. */
   -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, #000 38%),
-    linear-gradient(to bottom, #000 78%, transparent 100%);
+    linear-gradient(90deg, transparent 0%, var(--mask) 38%),
+    linear-gradient(to bottom, var(--mask) 78%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(90deg, transparent 0%, #000 38%),
-    linear-gradient(to bottom, #000 78%, transparent 100%);
+    linear-gradient(90deg, transparent 0%, var(--mask) 38%),
+    linear-gradient(to bottom, var(--mask) 78%, transparent 100%);
   mask-composite: intersect;
 }
 .hero__media .photo { object-position: 100% 50%; }
@@ -630,7 +657,7 @@ html.is-deck body {
    shrinking it; set object-position so the picture's subject stays in view
    (the default keeps the right edge and the upper third). Fades: the left 14
    percent of the box, and the top from fully clear over the overlap plus
-   24px (so nothing lit sits within 24px of the headline) to full strength.
+   24px (so no photo pixel that could cut text contrast sits within 24px of the headline) to full strength.
    Right of the headline's ink plus 24px (--hero-clear-x, also measured by
    js/main.js) the picture may come up to the box's top edge with only a
    48px fade, which gives a short headline a larger photograph.
@@ -647,10 +674,10 @@ html.is-deck body {
     height: auto;
     /* Mask layers, combined bottom up: (right of the headline AND a short
        top fade) OR the long top fade, then AND the left fade */
-    --hero-fade-a: linear-gradient(90deg, transparent 0%, #000 14%);
-    --hero-fade-b: linear-gradient(to bottom, transparent 0, transparent calc(var(--hero-overlap) + 24px), #000 calc(var(--hero-overlap) + 24px + 12%));
-    --hero-fade-c: linear-gradient(to bottom, transparent 0, #000 48px);
-    --hero-fade-d: linear-gradient(90deg, transparent var(--hero-clear-x, 100%), #000 calc(var(--hero-clear-x, 100%) + 64px));
+    --hero-fade-a: linear-gradient(90deg, transparent 0%, var(--mask) 14%);
+    --hero-fade-b: linear-gradient(to bottom, transparent 0, transparent calc(var(--hero-overlap) + 24px), var(--mask) calc(var(--hero-overlap) + 24px + 12%));
+    --hero-fade-c: linear-gradient(to bottom, transparent 0, var(--mask) 48px);
+    --hero-fade-d: linear-gradient(90deg, transparent var(--hero-clear-x, 100%), var(--mask) calc(var(--hero-clear-x, 100%) + 64px));
     -webkit-mask-image: var(--hero-fade-a), var(--hero-fade-b), var(--hero-fade-c), var(--hero-fade-d);
     -webkit-mask-composite: source-in, source-over, source-in, source-over;
     mask-image: var(--hero-fade-a), var(--hero-fade-b), var(--hero-fade-c), var(--hero-fade-d);
@@ -658,7 +685,7 @@ html.is-deck body {
   }
   .hero__media .photo { object-position: 100% 30%; }
   /* The text under the headline stays in the left 46 percent, clear of the
-     photograph's lit area */
+     photograph's subject */
   .panel--hero .hero__sub, .panel--hero .hero__byline { max-width: min(var(--measure), 46%); }
   .panel--hero .hero__actions { max-width: 46%; }
 }
@@ -676,7 +703,7 @@ html.is-deck body {
 .hero__title {
   max-width: var(--measure-hero);
   width: fit-content;
-  background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+  background: linear-gradient(90deg, var(--title-from) 0%, var(--title-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -741,9 +768,9 @@ html.is-deck body {
     width: 100%;
     aspect-ratio: 4 / 3;
     margin-top: var(--space-400);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 80%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--mask) 22%, var(--mask) 80%, transparent 100%);
     -webkit-mask-composite: source-over;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, var(--mask) 22%, var(--mask) 80%, transparent 100%);
     mask-composite: add;
   }
   .hero__media .photo { object-position: 72% 50%; }
@@ -751,7 +778,7 @@ html.is-deck body {
 
 /* =========================================================================
    Photographs (references/visual-system.md): opacity 1, in their own area of the panel, at most
-   a soft edge mask into the black page. Markup is
+   a soft edge mask into the page background (either theme). Markup is
    <div class="photo-frame ..."><img class="photo" ... onerror="this.remove()"></div>
    so a missing file removes the <img>; every frame collapses or the layout
    recomposes through :has(img).
@@ -772,31 +799,31 @@ html.is-deck body {
 .strip-photo,
 .media-col__photo {
   -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    linear-gradient(90deg, transparent 0%, var(--mask) 12%, var(--mask) 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, var(--mask) 14%, var(--mask) 86%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+    linear-gradient(90deg, transparent 0%, var(--mask) 12%, var(--mask) 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, var(--mask) 14%, var(--mask) 86%, transparent 100%);
   mask-composite: intersect;
 }
 
 /* Panel level photographs (rq, collaboration) */
 .panel-photo { position: absolute; z-index: -1; }
 
-/* .panel--rq: picture in the right and lower part, question top left on black */
+/* .panel--rq: picture in the right and lower part, question top left on the page background */
 .panel-photo--rq {
   right: 0;
   bottom: 0;
   width: 72%;
   height: 74%;
   -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, #000 42%),
-    linear-gradient(to bottom, transparent 0%, #000 38%);
+    linear-gradient(90deg, transparent 0%, var(--mask) 42%),
+    linear-gradient(to bottom, transparent 0%, var(--mask) 38%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(90deg, transparent 0%, #000 42%),
-    linear-gradient(to bottom, transparent 0%, #000 38%);
+    linear-gradient(90deg, transparent 0%, var(--mask) 42%),
+    linear-gradient(to bottom, transparent 0%, var(--mask) 38%);
   mask-composite: intersect;
 }
 .panel-photo--rq .photo { object-position: 70% 60%; }
@@ -811,8 +838,8 @@ html.is-deck body {
   right: 0;
   bottom: 0;
   height: 44%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, var(--mask) 34%, var(--mask) 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, var(--mask) 34%, var(--mask) 100%);
 }
 .panel-photo--closing .photo { object-position: 50% 62%; }
 /* Deck: text block first at its natural height, then the photograph fills
@@ -891,7 +918,7 @@ html.is-deck body {
 }
 .tw { color: var(--text-dim); -webkit-text-fill-color: currentColor; transition: color var(--dur-base) var(--ease); }
 .tw.is-lit { color: var(--text); }
-em.accent .tw { color: rgb(245 184 96 / 0.3); }
+em.accent .tw { color: var(--accent-dim); }
 em.accent .tw.is-lit { color: var(--accent); }
 
 /* =========================================================================
@@ -1137,12 +1164,12 @@ html:not(.is-deck) .panel-photo {
   aspect-ratio: 16 / 10;
   margin-top: var(--space-500);
   -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    linear-gradient(90deg, transparent 0%, var(--mask) 10%, var(--mask) 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, var(--mask) 16%, var(--mask) 84%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image:
-    linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    linear-gradient(90deg, transparent 0%, var(--mask) 10%, var(--mask) 90%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, var(--mask) 16%, var(--mask) 84%, transparent 100%);
   mask-composite: intersect;
 }
 

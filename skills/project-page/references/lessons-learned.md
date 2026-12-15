@@ -2,7 +2,7 @@
 
 These come from building one complete project page for a research proposal: a dark, bilingual, paged deck with fifteen panels and nine animated diagram modules, built by a lead agent with parallel subagents. Every lesson corresponds to one real piece of rework or one problem that nearly shipped. Each is written as a rule, followed by the failure it prevents.
 
-## 1. Six decisions to make before starting
+## 1. Seven decisions to make before starting
 
 Changing any of these midway means rework. Settle them in the first message (questions and defaults: `intake-and-brief.md`).
 
@@ -12,6 +12,7 @@ Changing any of these midway means rework. Settle them in the first message (que
 4. **Public or private, indexed or not.** Decides `noindex` versus SEO work, and which files may enter a public repository. Failure prevented: internal working files published, or SEO work wasted on a private link.
 5. **Deployment location: the repository's final owner and domain.** Failure prevented: the repository was transferred to an organisation just before the first push, and every canonical URL written into the page had to be changed.
 6. **What animations do under the system's "reduce motion" setting.** The default is to follow the system and go static. Failure prevented: if the animations are the core of the page, following the default silently removes the explanation; decide explicitly to keep motion on by default and provide a toggle. `prefers-reduced-motion` is often on without the reader ever choosing it: remote desktop sessions and many managed Windows machines report it, because browsers map an operating system with "animation effects" switched off (a common remote-session and performance setting) to reduced motion. A page whose content is motion therefore needs an explicit policy and a visible toggle, not a silent media query.
+7. **Light theme, dark theme, or both, and which one a first visit shows.** Ask at intake, with the default of both themes on semantic tokens. Failure prevented: the source page and the first version of this skill's scaffold were dark only; adding a light theme afterwards meant touching every hard-coded colour, every image mask, every SVG fill in the favicon and placeholders, and the head script, and every image whose negative space was black needs a light partner. Build on semantic tokens from the first commit (`css/tokens.css` defines each token per theme; nothing else holds a colour value), even when only one theme ships, so a second theme is a token block, not a rewrite.
 
 ## 0. The most important rule: make complex science simple
 
@@ -37,12 +38,12 @@ A person who does not know the project can only understand it through this page,
 
 ## 3. Visuals
 
-- **Images on a dark page must be bright.** A black page does not call for dark images. The first batch of images was itself about 90 percent black and was then layered behind text at 22 to 45 percent opacity, so nobody could see what it showed. The fix: a bright subject with its own black negative space, shown at 100 percent opacity in its own area, never under text. Failure prevented: expensive images that read as smudges.
+- **Images on a dark page must be bright.** A black page does not call for dark images. The first batch of images was itself about 90 percent black and was then layered behind text at 22 to 45 percent opacity, so nobody could see what it showed. The fix: a bright subject with its own negative space in the page colour, shown at 100 percent opacity in its own area, never under text. On a light page the same rule reads the other way: negative space in the paper colour, a subject dark enough that dark text beside it keeps contrast. Failure prevented: expensive images that read as smudges.
 - **Check brightness numerically**, for example the share of pixels brighter than 40/255, not only by looking at thumbnails. Failure prevented: underexposure that thumbnails hide.
 - **Large serif headings with one accent-colour italic phrase**, and only one emphasised phrase per heading; in Chinese, no italics, colour only. Failure prevented: emphasis everywhere, which is emphasis nowhere; fake-italic CJK.
 - **Text inside figures is at least 12px**, measured by script at the smallest target window size, not by eye. SVG text quietly shrinks when the figure scales. Failure prevented: illegible labels at 1280 x 720.
 - **Never dim readable text with group opacity.** Fading the inactive stages of a stepper to 38 percent took their descriptions below 2:1 while the colour tokens all looked compliant. Step text down by colour (muted, faint) instead, keep the smallest text token at 4.5:1 or better on every surface it sits on, and measure contrast with every ancestor's opacity multiplied in (`dev/audit.js` does). Failure prevented: a palette that passes on paper and fails on the page.
-- **Fix an overlap without shrinking the showpiece.** When the hero headline collided with the photograph, the first fixes made the photograph smaller until it no longer mattered. State the fix as measurable targets on both sides instead: clearance between lit pixels and any text (at least 24px) AND a minimum visible image area (the source page required at least 27 percent of the viewport for the hero photograph). Prefer a vertical rule (the image starts below the headline, `object-fit: cover`, cropped at the sides) over a horizontal one (the image squeezed into whatever width the text leaves), because headline length changes with language and screen width but the space below it stays large. `dev/hero-probe.js` measures both targets with any image. Failure prevented: an "overlap fixed" that quietly removed the picture the page was built around.
+- **Fix an overlap without shrinking the showpiece.** When the hero headline collided with the photograph, the first fixes made the photograph smaller until it no longer mattered. State the fix as measurable targets on both sides instead: clearance between any text and the nearest pixel that would drop its contrast below 4.5:1 (at least 24px) AND a minimum visible image area (the source page required at least 27 percent of the viewport for the hero photograph). Prefer a vertical rule (the image starts below the headline, `object-fit: cover`, cropped at the sides) over a horizontal one (the image squeezed into whatever width the text leaves), because headline length changes with language and screen width but the space below it stays large. `dev/hero-probe.js` measures both targets with any image. Failure prevented: an "overlap fixed" that quietly removed the picture the page was built around.
 - **Animation areas fill their container.** Several modules' first versions used only about 40 percent of the available space, leaving photographs and curves too small to read. Ask for "container size, figure size" in every acceptance report. Failure prevented: tiny diagrams in large empty boxes.
 
 ## 4. Animation
@@ -93,6 +94,7 @@ Ask these in the first exchange:
 - Two or three reference sites and what is liked about each.
 - Languages (one or two, which is the default).
 - Tone and mood (the source page: dark, premium, amber accent).
+- Light theme, dark theme, or both with a toggle, and which one a first visit shows (the scaffold: both, on semantic tokens).
 - Public or not, indexed or not, which repository and domain it deploys to.
 - Whether animations are on or off by default when the system asks for reduced motion.
 - Where the page's single action button points (the source page: the proposal PDF).

@@ -1,5 +1,5 @@
 // main.js: boot for index.html
-// Deck controller, navigation, language and motion toggles, the two
+// Deck controller, navigation, language, motion and theme toggles, the two
 // foundation panel behaviours (tagline reveal, stepper) and the viz loader.
 //
 // Exports are reused by dev/harness.html. The page boots automatically
@@ -7,6 +7,7 @@
 
 import { t, getLang, toggleLang, onLangChange, applyTranslations } from './i18n.js';
 import { createDeck, decideMode } from './deck.js';
+import { getTheme, onThemeChange, initThemeToggles } from './theme.js';
 
 const html = document.documentElement;
 
@@ -32,8 +33,19 @@ export function createCtx({ mode }) {
       subs.add(off);
       return off;
     },
+    // Modules that draw with CSS tokens (SVG classes, var()) need nothing
+    // here: a theme switch restyles them. Only modules that bake colours
+    // into pixels or attributes (canvas, WebGL, computed values) must
+    // subscribe and redraw.
+    theme: getTheme(),
+    onThemeChange(fn) {
+      const off = onThemeChange(fn);
+      subs.add(off);
+      return off;
+    },
   };
   subs.add(onLangChange((lang) => { ctx.lang = lang; })); // keep ctx.lang current
+  subs.add(onThemeChange((theme) => { ctx.theme = theme; }));
   Object.defineProperty(ctx, '_dispose', { value: () => { subs.forEach((off) => off()); subs.clear(); } });
   return ctx;
 }
@@ -389,6 +401,7 @@ function boot() {
   initNav();
   initAnchors();
   initLangToggles();
+  initThemeToggles();
   initHeroMeasure();
   deck.start();
   mountAll(deck);

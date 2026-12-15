@@ -38,7 +38,7 @@ The scaffold's `index.html` contains all of it:
 - `description`: one sentence, 120 to 160 characters, what the work is and for whom.
 - `canonical`, plus `hreflang` alternates for `en`, `zh-Hans` (`?lang=zh`) and `x-default`.
 - Open Graph and Twitter card: title, description, absolute image URL, 1200 x 630 PNG, image alt, locale and alternate locale.
-- `theme-color` and `color-scheme` for the dark page; an SVG favicon.
+- `theme-color` and `color-scheme` set by the inline head script for the resolved theme (both themes listed in `color-scheme`); an SVG favicon that follows the browser's colour scheme. The social card is rendered once, in the default theme.
 - `js/i18n.js` switches title, description, Open Graph texts and locale when the language changes, so crawlers that run JavaScript see the Chinese metadata on `?lang=zh`.
 
 ## 5. Structured data (JSON-LD)

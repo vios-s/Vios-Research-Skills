@@ -48,20 +48,30 @@
   font-display: swap;
 }
 
-:root {
-  /* ---------- Colour ----------
-     One accent. Three hues for parallel things (agents, groups, branches).
-     Four state colours with a FIXED meaning across the whole page:
-     normal, failure, flagged for review, corrected. Never reuse a state
-     colour for decoration, and always pair it with a label or a shape. */
-  --accent: #F5B860;
+/* ---------- Colour: semantic tokens, one value per theme ----------
+   The theme is set on <html data-theme="dark|light"> by the inline script
+   in <head> (order: ?theme=, stored choice, data-theme-default). Nothing
+   outside this file may hard code a colour: CSS, SVG (fill/stroke through
+   classes or var()), and JS-set styles all use these names.
+   One accent. Three hues for parallel things (agents, groups, branches).
+   Four state colours with a FIXED meaning across the whole page:
+   normal, failure, flagged for review, corrected. Never reuse a state
+   colour for decoration, and always pair it with a label or a shape.
+   Contrast (WCAG 2): every *text* token reaches 4.5:1 on --bg and on every
+   surface it sits on; --mark-faint and strokes are for non-text marks.
+   Ratios for both palettes: references/visual-system.md. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #F5B860;      /* 11.91:1 on --bg */
+  --on-accent: #000000;   /* text on an accent fill */
   --hue-a: #F5B860;
   --hue-b: #5FD4C2;
   --hue-c: #A79CFF;
-  --ok: #8FE3A1;      /* normal, healthy, verified */
-  --danger: #FF6A55;  /* failure, refuted */
-  --flag: #F5B860;    /* flagged for review */
-  --fix: #5FD4C2;     /* corrected */
+  --ok: #8FE3A1;          /* normal, healthy, verified */
+  --danger: #FF6A55;      /* failure, refuted */
+  --flag: #F5B860;        /* flagged for review */
+  --fix: #5FD4C2;         /* corrected */
 
   --bg: #000000;
   --surface-1: #131209;
@@ -70,18 +80,69 @@
   --stroke-1: #272727;
   --stroke-2: #313131;
 
-  --text: #F4F2EC;
-  --text-muted: #9B9B9B;
+  --text: #F4F2EC;        /* 18.76:1 */
+  --text-muted: #9B9B9B;  /* 7.56:1 */
   --text-faint: #868686;  /* smallest text step: 5.77:1 on --bg, 4.53:1 on --surface-3 */
-  --mark-faint: #6B6B6B;  /* non-text marks only (past rail ticks, chip dots): 3.94:1 */
+  --mark-faint: #6B6B6B;  /* non-text marks only (past rail ticks, chip dots): 3.94:1 on bg, 3.09 on surface-3 */
+
+  /* Hero headline gradient (background-clip: text), both ends >= 4.5:1 */
+  --title-from: #FFFFFF;
+  --title-to: #9B9B9B;
 
   /* Derived (alpha versions of the tokens above, for overlays and states) */
-  --text-dim: rgb(244 242 236 / 0.3);      /* tagline reveal resting tone */
-  --accent-soft: rgb(245 184 96 / 0.14);   /* accent tint for chips, hovers */
+  --text-dim: rgb(244 242 236 / 0.3);      /* tagline reveal resting tone (animating only) */
+  --accent-dim: rgb(245 184 96 / 0.3);     /* tagline accent resting tone (animating only) */
+  --accent-soft: rgb(245 184 96 / 0.14);   /* accent tint for chips, hovers, button ring */
   --accent-line: rgb(245 184 96 / 0.4);    /* accent hairlines */
+  --accent-shade: rgb(0 0 0 / 0.18);       /* loading skeleton on an accent button */
   --bg-translucent: rgb(0 0 0 / 0.6);      /* floating nav */
   --bg-veil: rgb(0 0 0 / 0.92);            /* mobile menu panel */
+}
+
+/* Light: designed, not inverted. Warm off-white page, near-black text, an
+   accent darkened until it carries text and sits on white, and state
+   colours re-chosen to reach 4.5:1 as text on the page and on surfaces. */
+[data-theme="light"] {
+  color-scheme: light;
+  --accent: #8A5000;      /* 5.93:1 on --bg, 4.90:1 on --surface-3 */
+  --on-accent: #FFFFFF;   /* 6.51:1 on --accent */
+  --hue-a: #8A5000;
+  --hue-b: #0B6A5F;
+  --hue-c: #4F40B8;
+  --ok: #276B32;          /* 5.91:1 */
+  --danger: #B3261E;      /* 5.95:1 */
+  --flag: #8A5000;        /* 5.93:1 */
+  --fix: #0B6A5F;         /* 5.90:1 */
+
+  --bg: #F7F4EE;
+  --surface-1: #F0ECE4;
+  --surface-2: #EAE5DB;
+  --surface-3: #E4DFD4;
+  --stroke-1: #DDD7CB;
+  --stroke-2: #C8C1B3;
+
+  --text: #1A1814;        /* 16.15:1 */
+  --text-muted: #4A463F;  /* 8.54:1 */
+  --text-faint: #5F5A52;  /* 6.23:1 on --bg, 5.15:1 on --surface-3 */
+  --mark-faint: #807B71;  /* non-text marks only: 3.83:1 on bg, 3.17 on surface-3 */
+
+  --title-from: #1A1814;
+  --title-to: #4A463F;
+
+  --text-dim: rgb(26 24 20 / 0.28);
+  --accent-dim: rgb(138 80 0 / 0.3);
+  --accent-soft: rgb(138 80 0 / 0.12);
+  --accent-line: rgb(138 80 0 / 0.4);
+  --accent-shade: rgb(255 255 255 / 0.25);
+  --bg-translucent: rgb(247 244 238 / 0.72);
+  --bg-veil: rgb(247 244 238 / 0.95);
+}
+
+:root {
   --focus-ring: var(--accent);
+  /* Mask alpha for mask-image gradients (opaque = shown). Not a colour:
+     masked edges become transparent and show the page's --bg. */
+  --mask: #000;
 
   /* ---------- Font families ---------- */
   --font-cjk: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC";

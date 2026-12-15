@@ -15,23 +15,35 @@ Everything else in Part B applies as written.
 
 ## Tokens
 
-Colour (dark theme, all flat):
+### Colour: two themes on semantic tokens
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#000000` | page |
-| `--surface-1/2/3` | `#131209`, `#181818`, `#1F1F1F` | raised surfaces, hovers |
-| `--stroke-1/2` | `#272727`, `#313131` | 1px rules and borders |
-| `--text`, `--text-muted`, `--text-faint` | `#F4F2EC`, `#9B9B9B`, `#868686` | three text levels only: 18.76, 7.56 and 5.77 to 1 on `--bg`; faint stays at least 4.53:1 on every surface |
-| `--mark-faint` | `#6B6B6B` | non-text marks only (past rail ticks, chip dots): 3.94:1, never text |
-| `--accent` | `#F5B860` | the single accent: primary button, active states, travelling pulse |
-| `--hue-a/b/c` | amber, teal, violet | parallel things (three agents, three groups, three branches) |
-| `--ok` | `#8FE3A1` | normal, healthy, verified |
-| `--danger` | `#FF6A55` | failure, refuted |
-| `--flag` | `#F5B860` | flagged for review |
-| `--fix` | `#5FD4C2` | corrected |
+The page ships a dark and a light theme. Every colour in CSS, markup, SVG and viz JavaScript is a semantic token (`var(--text)`, `var(--ok)`, ...); `css/tokens.css` defines each token twice, under `:root, [data-theme="dark"]` and under `[data-theme="light"]`, each with its own `color-scheme`. Nothing else in the scaffold holds a colour value. The exceptions are files that cannot read the page's tokens (the favicon and placeholder SVGs, which declare their own small palettes) and two literals that must exist before CSS loads (the inline head script's `theme-color` values, kept in step with `--bg`). Mask gradients use `var(--mask)`, which is mask alpha, not a colour, so masked edges become transparent and meet the page background of either theme.
 
-Every text use reaches 4.5:1 on its own surface (3:1 at 24px and up). De-emphasise by colour (muted, faint), never by group opacity on readable text: `dev/audit.js` multiplies ancestor opacity in and reports `CONTRAST FAIL`.
+All flat. Ratios are WCAG contrast against `--bg`, then against `--surface-3` (the darkest surface in light, the lightest in dark).
+
+| Token | Dark | Ratio | Light | Ratio | Use |
+|---|---|---|---|---|---|
+| `--bg` | `#000000` | | `#F7F4EE` | | page |
+| `--surface-1/2/3` | `#131209`, `#181818`, `#1F1F1F` | | `#F0ECE4`, `#EAE5DB`, `#E4DFD4` | | raised surfaces, hovers |
+| `--stroke-1/2` | `#272727`, `#313131` | 1.61 (stroke-2) | `#DDD7CB`, `#C8C1B3` | 1.63 (stroke-2) | 1px rules and borders, decorative only |
+| `--text` | `#F4F2EC` | 18.76, 14.72 | `#1A1814` | 16.15, 13.34 | body and headings |
+| `--text-muted` | `#9B9B9B` | 7.56, 5.93 | `#4A463F` | 8.54, 7.06 | second text level |
+| `--text-faint` | `#868686` | 5.77, 4.53 | `#5F5A52` | 6.23, 5.15 | third text level |
+| `--mark-faint` | `#6B6B6B` | 3.94, 3.09 | `#807B71` | 3.83, 3.17 | non-text marks only (past rail ticks, chip dots), never text |
+| `--accent` | `#F5B860` | 11.91, 9.35 | `#8A5000` | 5.93, 4.90 | the single accent: primary button, active states, travelling pulse, italic accent phrase |
+| `--on-accent` | `#000000` | 11.91 on accent | `#FFFFFF` | 6.51 on accent | text on an accent fill (primary button, selection) |
+| `--hue-a/b/c` | `#F5B860`, `#5FD4C2`, `#A79CFF` | 11.91, 11.68, 8.84 | `#8A5000`, `#0B6A5F`, `#4F40B8` | 5.93, 5.90, 6.94 | parallel things (three agents, three groups, three branches) |
+| `--ok` | `#8FE3A1` | 13.67, 10.73 | `#276B32` | 5.91, 4.88 | normal, healthy, verified |
+| `--danger` | `#FF6A55` | 7.44, 5.84 | `#B3261E` | 5.95, 4.92 | failure, refuted |
+| `--flag` | `#F5B860` | 11.91, 9.35 | `#8A5000` | 5.93, 4.90 | flagged for review |
+| `--fix` | `#5FD4C2` | 11.68, 9.17 | `#0B6A5F` | 5.90, 4.88 | corrected |
+| `--title-from/to` | `#FFFFFF`, `#9B9B9B` | 21, 7.56 | `#1A1814`, `#4A463F` | 16.15, 8.54 | hero title gradient stops |
+
+Translucent helpers (`--text-dim`, `--accent-dim`, `--accent-soft`, `--accent-line`, `--accent-shade`, `--bg-translucent`, `--bg-veil`) are defined per theme too; `--accent-dim` and `--text-dim` mark words not yet lit in a typing effect and are exempt from the contrast rule only while the effect runs.
+
+The light palette is designed, not inverted: a warm paper background instead of white (less glare beside photographs), near-black warm text, and accent and state colours darkened until each passes 4.5:1 as text on every surface, so one hue serves as text, line and fill. The dark amber `#F5B860` becomes a burnt amber `#8A5000` in light; teal, violet, green and red follow the same rule.
+
+Every text use reaches 4.5:1 on its own surface (3:1 at 24px and up), in both themes; state colours reach 4.5:1 as text and 3:1 as graphics. De-emphasise by colour (muted, faint), never by group opacity on readable text: `dev/audit.js` multiplies ancestor opacity in and reports `CONTRAST FAIL`.
 
 The four state colours have a fixed meaning on every panel (see `explaining-science-simply.md`, technique 6). Colour is never the only carrier of meaning: pair it with a label or a shape. No gradients on sections or cards; soft glows are allowed inside diagrams and as an image mask.
 
@@ -81,10 +93,14 @@ Words of position must match the diagram: when a diagram changes direction (a la
 ## Imagery rules
 
 - **Every panel carries a visual**: a diagram module or a photograph.
-- **Photographs at full strength in their own area**: opacity 1, beside or below the text (the hero's photograph starts below the headline). Text may meet a photograph only on its own dark negative space, measured clear of lit pixels. At most a soft edge mask into the black page. Never a photograph at 20 to 45 percent opacity behind text.
-- **A dark page needs bright images.** The subject is bright; the image brings its own black negative space. Check exposure numerically (`image-generation.md`).
+- **Photographs at full strength in their own area**: opacity 1, beside or below the text (the hero's photograph starts below the headline). Text may meet a photograph only on negative space that keeps the text at 4.5:1, measured by `dev/hero-probe.js`. At most a soft edge mask into the page background. Never a photograph at 20 to 45 percent opacity behind text.
+- **Images in two themes.** An image whose edges bleed into the page through a mask must bring negative space in the page colour of the theme it is shown in: black negative space on the dark theme, paper-coloured negative space on the light theme. A bleeding image made for one theme shows a hard dark or light rectangle in the other. Choose per image:
+  - one image per theme: the dark version in `src`, the light version in `data-src-light` (`js/theme.js` swaps it on every theme change; the scaffold's placeholders do this);
+  - or a framed image: no edge mask, a `--radius` corner and a 1px `--stroke-1` border, so the image reads as an object on either background; a framed crop also works when only one image exists.
+  On the dark theme the subject is bright on black. On the light theme it sits on a light ground with mid to dark tones, so it still reads as the subject while the dark text beside it keeps contrast against the ground. Check exposure numerically (`image-generation.md`).
+- **Social card**: `assets/img/og.png` is one fixed image (crawlers do not run the theme script). Render it in the default theme of the page, because that is what most first visitors see; record the choice in the brief.
 - **Tie images to the content, not the viewport edge.** With a centred content column, an image anchored to the viewport edge drifts towards the text above the container width (1920, 2560). Position it from the container or from measured text: the scaffold's hero sets `--hero-h1-bottom` and `--hero-clear-x` from the rendered headline (`initHeroMeasure()` in `js/main.js`), starts the photograph below the headline at half the content width, and keeps the text under the headline in the left 46 percent.
-- **Overlap fixes keep the showpiece.** Write the target on both sides: no lit pixel within 24px of any text AND a minimum visible image area (the source hero: at least 27 percent of the viewport). Prefer a vertical rule (image below the headline, `object-fit: cover`, cropped at the sides) over shrinking the image into the space beside the text. `dev/hero-probe.js` measures both with any image; mark the part of the picture that must stay in view with `data-subject` on the `img`.
+- **Overlap fixes keep the showpiece.** Write the target on both sides: no pixel within 24px of any text that would drop that text below 4.5:1 against its own colour (both themes) AND a minimum visible image area (the source hero: at least 27 percent of the viewport). Prefer a vertical rule (image below the headline, `object-fit: cover`, cropped at the sides) over shrinking the image into the space beside the text. `dev/hero-probe.js` measures both with any image; mark the part of the picture that must stay in view with `data-subject` on the `img`.
 - **Missing files must not break the layout**: images use `onerror="this.remove()"`, and `.photo-frame:not(:has(img))` collapses the frame.
 - **Photographs are illustrations** unless they are real photographs of the real thing: alt text starts with "Illustration:", and none is captioned as a real facility.
 - **Text inside diagrams is at least 12px rendered**, measured by `dev/audit.js` at the smallest target viewport; SVG text scales with its viewBox and silently drops below 12px (the example module sets its label size from the rendered scale).

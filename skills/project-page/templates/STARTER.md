@@ -17,12 +17,12 @@ The script downloads pinned versions from their official sources, checks every S
 python -m http.server 5190 --bind 127.0.0.1
 ```
 
-Open http://localhost:5190/. Useful parameters: `?lang=zh`, `?rm=1` (reduced motion, `?rm=0` clears the stored choice), `?mode=flow` or `?mode=deck`, `#<panel id>` (deep link). `launch.example.json` is a ready `.claude/launch.json` for preview tools.
+Open http://localhost:5190/. Useful parameters: `?lang=zh`, `?rm=1` (reduced motion, `?rm=0` clears the stored choice), `?mode=flow` or `?mode=deck`, `?theme=light` or `?theme=dark` (overrides the stored choice for that visit), `#<panel id>` (deep link). `launch.example.json` is a ready `.claude/launch.json` for preview tools.
 
 In the console: `deck.next()`, `deck.prev()`, `deck.goTo('idea', 2)`, and the layout audit:
 
 ```js
-await import('./dev/audit.js').then(m => m.both())
+await import('./dev/audit.js').then(m => m.all())   // both themes; m.both() for the current theme
 ```
 
 and the hero probe, once the real hero image is in place (set `data-subject="x0,y0,x1,y1"` on its `img` to the region of the picture that must stay in view, as fractions of the image):
@@ -31,7 +31,7 @@ and the hero probe, once the real hero image is in place (set `data-subject="x0,
 const m = await import('./dev/hero-probe.js'); m.line(await m.probe())
 ```
 
-Targets at every size from 1280 x 720 to 2560 x 1440, in both languages: headline at most two lines, `clr` (lit pixel to text) at least 24px, visible photograph (`half`) at least 27 percent of the viewport, subject fully in the crop.
+Targets at every size from 1280 x 720 to 2560 x 1440, in both languages and both themes: headline at most two lines, `clr` (distance from text to the nearest pixel that would drop that text below 4.5:1) at least 24px, visible photograph (`half`) at least 27 percent of the viewport, subject fully in the crop.
 
 ## 3. Replace the placeholders
 
@@ -48,7 +48,7 @@ Search for `{{` in `index.html`, `404.html`, `sitemap.xml` and `js/strings/`. Th
 
 1. Copy `js/viz/example-steps.js` and `css/viz/example-steps.css` to `js/viz/<name>.js` and `css/viz/<name>.css`; rename the CSS namespace.
 2. Link the stylesheet in the `<head>` of `index.html` and put `<div class="viz" data-viz="<name>"></div>` in the panel's `.panel__media`.
-3. Develop in the harness: `dev/harness.html?viz=<name>` (add `&lang=zh`, `&mode=flow`, `&rm=1`).
+3. Develop in the harness: `dev/harness.html?viz=<name>` (add `&lang=zh`, `&mode=flow`, `&rm=1`, `&theme=light`).
 4. Keep the contract: `render(step)` with every step reachable from any other, one progress value per object, HTML captions, both languages in `STRINGS`, flow mode lists every caption, reduced motion crossfades only.
 
 ## 6. Language
@@ -68,18 +68,19 @@ Every visible string lives in `js/strings/en.js` and `zh.js` (keys referenced by
 ```
 index.html              the page: eight panels, one per layout type
 404.html, sitemap.xml   replace {{BASE_PATH}} / {{CANONICAL_URL}}
-css/tokens.css          colours, fonts, type scale, spacing, named text styles
+css/tokens.css          colour tokens per theme (dark, light), fonts, type scale, spacing, text styles
 css/base.css            reset, deck and panel layouts, nav, rail, components
 css/viz/<name>.css      one stylesheet per diagram module
-js/main.js              boot: deck, nav, language and motion toggles, hero measure, viz loader
+js/main.js              boot: deck, nav, language, theme and motion toggles, hero measure, viz loader
 js/deck.js              paged deck controller (steps, input, hash, rail, flow fallback)
 js/i18n.js              t(), setLang(), onLangChange(), head metadata
+js/theme.js             getTheme(), setTheme(), onThemeChange(), toggles, per-theme images
 js/strings/en.js, zh.js all page strings
 js/viz/example-steps.js reference diagram module (3 steps)
 dev/harness.html        one module at a time, with step controls
-dev/audit.js            fit, photo-over-text and minimum text size audit
-dev/hero-probe.js       hero clearance, visible photo area and subject crop, any image
+dev/audit.js            fit, photo-over-text, minimum text size and contrast audit (all(): both themes)
+dev/hero-probe.js       hero contrast clearance, visible photo area and subject crop, any image
 tools/fetch-deps.py     pinned downloads with SHA-256 checks
 tools/build-cjk-subset.py  Chinese heading font subset
-assets/img/placeholder.svg stand-in for photographs: replace with real images
+assets/img/placeholder.svg, placeholder-light.svg  stand-ins for photographs (dark, light): replace with real images
 ```

@@ -1,5 +1,6 @@
 // Dev only: layout audit for the deck. On index.html, in the console:
-//   await import('./dev/audit.js').then(m => m.both())
+//   await import('./dev/audit.js').then(m => m.both())   // current theme, EN + ZH
+//   await import('./dev/audit.js').then(m => m.all())    // dark + light, EN + ZH
 // For every panel, in English and Chinese, it reports:
 //   - the vertical extent of the text content (OVER if it leaves the panel
 //     or runs under the floating nav)
@@ -208,10 +209,24 @@ export async function audit({ withViz = true } = {}) {
 export async function both() {
   const i18n = await import(new URL('../js/i18n.js', import.meta.url).href);
   const start = i18n.getLang();
+  const theme = document.documentElement.getAttribute('data-theme') || 'dark';
   i18n.setLang('en'); await document.fonts.ready; await sleep(400);
-  let r = `EN ${innerWidth}x${innerHeight}\n${await audit()}`;
+  let r = `EN ${theme} ${innerWidth}x${innerHeight}\n${await audit()}`;
   i18n.setLang('zh'); await document.fonts.ready; await sleep(400);
-  r += `\nZH\n${await audit()}`;
+  r += `\nZH ${theme}\n${await audit()}`;
   i18n.setLang(start);
+  return r;
+}
+
+// Both themes (without storing a choice), then back to the starting theme
+export async function all() {
+  const th = await import(new URL('../js/theme.js', import.meta.url).href);
+  const start = th.getTheme();
+  let r = '';
+  for (const t of ['dark', 'light']) {
+    th.setTheme(t, { persist: false }); await sleep(300);
+    r += `${r ? '\n' : ''}${await both()}`;
+  }
+  th.setTheme(start, { persist: false });
   return r;
 }

@@ -4,14 +4,14 @@ Every panel needs a visual. Panels without a diagram get a photograph-like illus
 
 ## Plan the images in the brief first
 
-Fill the imagery table in the brief (section 4b of the template) before generating anything: file name, pixel size, panel, placement, and what part of the frame the text will occupy. Typical sizes:
+Fill the imagery table in the brief (section 4b of the template) before generating anything: file name, pixel size, panel, placement, what part of the frame the text will occupy, and how the image works in both themes (one image per theme, or framed). Typical sizes, with edges described for the dark theme (on the light theme read "near-black" as "near the paper colour"):
 
 | Placement | Size | Composition |
 |---|---|---|
 | Hero, shown below and right of the headline | 2400 x 1350 | subject in the right half and upper two thirds (cover fit crops the sides; the default object-position is `100% 30%`); edges fall to near-black |
 | Panel backdrop, question top left | 2400 x 1350 | subject lower right, upper left near-black |
 | Strip above cards | 2400 x 900 | subject spread horizontally, soft edges |
-| Square beside a list | 1600 x 1600 | subject centred, dark border |
+| Square beside a list | 1600 x 1600 | subject centred, border in the page colour |
 | Lower half of a closing panel | 2400 x 1200 | subject in the lower two thirds |
 | Medallion in a diagram | 640 x 640 | single object, centred |
 | Social card | 1200 x 630 | title-safe area on the left, PNG |
@@ -21,9 +21,9 @@ Fill the imagery table in the brief (section 4b of the template) before generati
 Write each prompt as a short art direction, the same structure every time so the set looks like one family:
 
 1. **Subject**: one concrete object or scene from the field, described physically (materials, scale, arrangement). Generic, never a real, identifiable facility, person, product or logo.
-2. **Lighting and exposure**: "brightly lit subject", "clean studio light", "luminous highlights". Dark pages need bright subjects; say so explicitly, because models default to moody, underexposed images when asked for "dark background".
-3. **Negative space**: where the black space must be ("left 45 percent pure black for a headline").
-4. **Palette**: tie it to the tokens ("warm amber highlights with a teal secondary light on black").
+2. **Lighting and exposure**: "brightly lit subject", "clean studio light", "luminous highlights". Ask for a bright subject explicitly, because models default to moody, underexposed images when asked for a "dark background".
+3. **Negative space**: where the empty space must be and its colour, matching the theme's `--bg` (dark: "left 45 percent pure black for a headline"; light: "left 45 percent plain warm off-white paper for a headline").
+4. **Palette**: tie it to the tokens of the theme (dark: "warm amber highlights with a teal secondary light on black"; light: "burnt amber and deep teal accents on a warm off-white ground, soft daylight").
 5. **Style**: "editorial scientific photography, shallow depth of field, no text, no labels, no logos, no people's faces".
 6. **Format**: exact pixel size or aspect ratio.
 
@@ -32,6 +32,16 @@ Example (generic):
 > A macro photograph of a row of small sample vials on a precision rack, brightly lit from the upper right with warm amber highlights and a faint teal rim light, subject in the right half of the frame, left half pure black for a headline, editorial scientific photography, shallow depth of field, no text, no labels, no logos, 2400 x 1350.
 
 Generate three to four candidates per slot, pick one, and keep the prompt next to the file name in the brief so the set can be regenerated consistently.
+
+### Two themes
+
+A masked image bleeds into the page, so its negative space must match the page colour of the theme it is shown in. For each bleeding slot, generate a pair from one prompt that differs only in negative space and palette (items 3 and 4), with the same subject, framing and crop, and wire them as:
+
+```html
+<img src="assets/img/hero.webp" data-src-light="assets/img/hero-light.webp" ...>
+```
+
+`js/theme.js` swaps `src` at boot and on every theme change, and restores the dark file when the reader switches back. `src` always holds the dark file (it is also what readers without JavaScript see), so on a light visit the browser may fetch the dark file once before the swap; accept that request. Name light files `<name>-light.webp`. If the budget allows only one image for a slot, show it framed (no edge mask, a `--radius` corner, a 1px `--stroke-1` border) so it reads as an object on either background, or crop it to the subject so little negative space shows.
 
 ## Exposure checks: measure, do not eyeball
 
@@ -55,7 +65,7 @@ for f in ["assets/img/hero.webp", "assets/img/closing.webp"]:
     print(f"{f}: {bright:.0%} of pixels above 40/255, mean {mean:.0f}")
 ```
 
-The source page used exactly this metric, the share of pixels brighter than 40/255. It did not fix a universal threshold: agree one with the user for the image set, record it in the brief, and apply it to every image. As a reference point, the rejected first batch was about 90 percent black, so roughly a tenth of its pixels passed. Also look at where the bright pixels are: the subject should be clearly lit, and the negative space where text sits close to black. Reject or regenerate images that fail; do not fix them with CSS opacity or filters.
+The source page used exactly this metric, the share of pixels brighter than 40/255. It did not fix a universal threshold: agree one with the user for the image set, record it in the brief, and apply it to every image. As a reference point, the rejected first batch was about 90 percent black, so roughly a tenth of its pixels passed. Also look at where the bright pixels are: the subject should be clearly lit, and the negative space where text sits close to the page colour (near black for the dark theme; for a light-theme image, measure the share of pixels darker than 215/255 instead, and keep the text area light). Reject or regenerate images that fail; do not fix them with CSS opacity or filters.
 
 ## Post-processing
 
@@ -65,9 +75,9 @@ The source page used exactly this metric, the share of pixels brighter than 40/2
 
 ## Placement checks
 
-- Shown at opacity 1 in its own area, with at most a soft edge mask into the black page.
-- Text overlaps a photograph only on the photograph's own dark negative space, and the frame carries `data-photo-overlay="by-design"`; `dev/audit.js` reports every other overlap as PHOTO-TEXT FAIL.
-- Check the hero at every size in the QA matrix with `dev/hero-probe.js` (set `data-subject` on the img to the subject's region): headline at most two lines, no lit pixel within 24px of text, visible photograph area at least the agreed share of the viewport, subject fully in the crop. The scaffold ties the photograph's left edge to the content column and its top edge to the measured headline, because a centred column and a viewport-edge image meet on wide screens.
+- Shown at opacity 1 in its own area, with at most a soft edge mask into the page background.
+- Text overlaps a photograph only on negative space that keeps the text at 4.5:1, and the frame carries `data-photo-overlay="by-design"`; `dev/audit.js` reports every other overlap as PHOTO-TEXT FAIL.
+- Check the hero at every size in the QA matrix with `dev/hero-probe.js` (set `data-subject` on the img to the subject's region): headline at most two lines, no pixel within 24px of text that would drop that text below 4.5:1 against its own colour, visible photograph area at least the agreed share of the viewport, subject fully in the crop. Run it in both themes: `?theme=light` and `?theme=dark`. The scaffold ties the photograph's left edge to the content column and its top edge to the measured headline, because a centred column and a viewport-edge image meet on wide screens.
 - Alt text describes the picture and starts with "Illustration:" for generated images; it exists in both languages (`img.*` keys).
 - If an image is missing, the panel still looks composed (the frame collapses). Check this by renaming the file once.
 

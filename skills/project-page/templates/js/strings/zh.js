@@ -25,6 +25,7 @@ export default {
 
   'motion.reduce': '减少动效',
   'motion.play': '播放动画',
+  'theme.light': '浅色主题',
 
   'rail.label': '页面导航',
   'rail.goTo': '跳转到',

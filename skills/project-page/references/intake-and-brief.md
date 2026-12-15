@@ -13,7 +13,8 @@ Ask these together, with a proposed default for each, so the user can answer "de
 | 3 | Paged deck (one gesture = one step) or long scrolling page? What happens on phones? | Changing midway rewrote the brief's interaction chapters and the whole skeleton once. Diagrams composed for a landscape screen do not fit a portrait one, so paged phones mean a second, portrait layout for every diagram; decide now, because it roughly doubles the diagram work. | Paged deck on desktop and tablet; flow (normal scrolling, every diagram in its final state) below 768px wide or 560px tall. |
 | 4 | Two or three reference sites, and what exactly is liked about each? | Typography, imagery style and animation style follow from them; late references mean redoing all three. | Editorial serif headings with very few words per screen; a figure that evolves step by step beside a short caption. |
 | 5 | Languages, and which is the default? | Every string, every label inside diagrams, line breaks and a CJK font subset. | English default with a Simplified Chinese toggle, `?lang=zh`. |
-| 6 | Tone and colour mood. | Tokens, imagery briefs, motion character. | Dark, calm, premium; one warm accent. |
+| 6 | Tone and colour mood. | Tokens, imagery briefs, motion character. | Calm, premium; one warm accent. |
+| 6b | Light theme, dark theme, or both with a toggle? If both, which one does a first visit show (dark, light, or follow the operating system)? | Every colour, mask, SVG fill and image depends on it. Adding a second theme later means touching every hard-coded colour, every mask and SVG fill, and regenerating every bleeding image with new negative space. | Both themes with a toggle in the nav, built on semantic tokens; the first visit shows the theme that suits the subject and the reference sites (`data-theme-default="dark"`, `"light"` or `"auto"`), and the social card uses that theme. |
 | 7 | Public or private? Indexed by search engines? | Decides `robots`, sitemap, structured data, and which files may sit in a public repository. | Public and indexed; internal working files excluded by `.gitignore`. |
 | 8 | Final repository owner and domain? Will the repository be transferred to an organisation? | Canonical URL, `og:url`, hreflang, sitemap and JSON-LD all hold absolute URLs. | Ask; do not guess. Before the first push, verify with `gh repo view` and `gh api repos/<owner>/<repo>/pages` (`seo-and-deploy.md`), then write absolute URLs. |
 | 9 | When the operating system asks for reduced motion, are animations on or off by default? | If motion carries the explanation, the usual "follow the OS" default removes the explanation. The setting is often on without the reader choosing it (remote desktop sessions, managed Windows machines). | Motion on by default, a visible toggle in the nav, `?rm=1`, and a complete static version. |
@@ -39,7 +40,8 @@ References in this repository:
 - Author(s): <names and affiliations exactly as they should appear>
 - Readers: <who, what they know, what they do not know, devices>
 - Goal: in <three> minutes a reader <understands X, sees Y, wants to Z>. The one action: <action>.
-- Feel: <e.g. calm, cinematic, scientific; dark>. Animation carries the explanation; it is never decoration only.
+- Feel: <e.g. calm, cinematic, scientific>. Animation carries the explanation; it is never decoration only.
+- Themes: <dark and light with a toggle | dark only | light only>; first visit shows <dark | light | auto (follows the operating system)>; social card rendered in <theme>.
 
 ## 2. Content rules (non-negotiable)
 1. The source document is the only source of facts. Keep its conditional voice for unbuilt work.
@@ -69,13 +71,13 @@ References in this repository:
 One subsection per panel: eyebrow, heading (with the accent phrase marked), body, the diagram's steps with each step's caption (title + one or two sentences), the text summary for crawlers and screen readers, and the "Illustration" label where needed.
 
 ## 4. Visual system
-Base: `third_party/landing-page-design/UPSTREAM_SKILL.md` Part B, with the overrides in the project-page skill's `references/visual-system.md`. Record here: typefaces, accent colour, the four state colours, surfaces, strokes, text colours (each text level at least 4.5:1 on every surface it sits on; dimming by colour, never by group opacity on text), easing curve, and any project-specific exception.
+Base: `third_party/landing-page-design/UPSTREAM_SKILL.md` Part B, with the overrides in the project-page skill's `references/visual-system.md`. Record here, for each theme: typefaces, accent colour, the four state colours (4.5:1 as text, 3:1 as graphics), surfaces, strokes, text colours (each text level at least 4.5:1 on every surface it sits on; dimming by colour, never by group opacity on text), easing curve, and any project-specific exception. All colours are semantic tokens in `css/tokens.css`; nothing else holds a colour value.
 
 ## 4b. Imagery
-| File (`assets/img/`) | Size | Panel and placement | Prompt summary |
-|---|---|---|---|
-| `hero.webp` | 2400 x 1350 | `top`: shown below the headline, right half; subject right of centre in the upper two thirds; record its region for `data-subject` | <...> |
-| `og.png` | 1200 x 630 | social card | <...> |
+| File (`assets/img/`) | Size | Panel and placement | Themes | Prompt summary |
+|---|---|---|---|---|
+| `hero.webp` | 2400 x 1350 | `top`: shown below the headline, right half; subject right of centre in the upper two thirds; record its region for `data-subject` | pair: `hero-light.webp` in `data-src-light` | <...> |
+| `og.png` | 1200 x 630 | social card | <default theme> | <...> |
 All photographs are illustrations unless stated; alt text starts with "Illustration:".
 
 ## 5. Tech and file layout

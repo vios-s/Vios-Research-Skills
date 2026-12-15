@@ -7,7 +7,7 @@
   <title>Viz harness</title>
   <link rel="icon" href="data:,">
   <!--
-    dev/harness.html?viz=<name>&lang=en|zh&mode=deck|flow&rm=0|1
+    dev/harness.html?viz=<name>&lang=en|zh&mode=deck|flow&rm=0|1&theme=dark|light
 
       viz    module name: loads js/viz/<name>.js and css/viz/<name>.css and
              mounts it inside a live copy of the first panel in index.html
@@ -16,6 +16,7 @@
       lang   starting language (the toolbar switches live through setLang)
       mode   force deck or flow (default: decided by the viewport, as on the page)
       rm     1 forces reduced motion, 0 forces full motion
+      theme  dark or light (the toolbar switches live, without storing a choice)
 
     Mini deck: wheel, arrow keys, PageUp/PageDown, Space and swipes step
     through the viz's steps, using the real deck controller (js/deck.js).
@@ -25,6 +26,9 @@
     (function () {
       var d = document.documentElement, q = new URLSearchParams(location.search);
       var lang = q.get('lang');
+      var theme = q.get('theme');
+      try { if (theme !== 'light' && theme !== 'dark') theme = localStorage.getItem('theme'); } catch (e) {}
+      d.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
       if (lang !== 'en' && lang !== 'zh') { try { lang = localStorage.getItem('lang'); } catch (e) {} }
       d.classList.remove('no-js'); d.classList.add('js');
       if (lang === 'zh') d.lang = 'zh-Hans';
@@ -89,6 +93,7 @@
     <button type="button" data-h-mode="deck">deck</button>
     <button type="button" data-h-mode="flow">flow</button>
     <button type="button" data-h-rm>reduced motion</button>
+    <button type="button" data-h-theme>light theme</button>
     <span class="harness-sep" aria-hidden="true"></span>
     <span class="harness-state" data-h-state data-state="idle">idle</span>
     <span class="text-faint" data-h-size></span>
@@ -103,6 +108,7 @@
     import { mountViz, isReducedMotion } from '../js/main.js';
     import { createDeck, decideMode } from '../js/deck.js';
     import { t, getLang, setLang, onLangChange, applyTranslations } from '../js/i18n.js';
+    import { getTheme, setTheme, onThemeChange } from '../js/theme.js';
 
     const name = window.__VIZ__;
     const html = document.documentElement;
@@ -135,6 +141,17 @@
     const rm = $('[data-h-rm]');
     rm.setAttribute('aria-pressed', String(isReducedMotion()));
     rm.addEventListener('click', () => reloadWith('rm', isReducedMotion() ? '0' : '1'));
+
+    // Toolbar: theme, live (not stored: the harness never changes the page's choice)
+    const themeBtn = $('[data-h-theme]');
+    const syncTheme = () => themeBtn.setAttribute('aria-pressed', String(getTheme() === 'light'));
+    themeBtn.addEventListener('click', () => {
+      const next = getTheme() === 'light' ? 'dark' : 'light';
+      setTheme(next, { persist: false });
+      const u = new URL(location.href); u.searchParams.set('theme', next); history.replaceState(null, '', u);
+    });
+    onThemeChange(syncTheme);
+    syncTheme();
 
     // Toolbar: language, live
     const langBtns = document.querySelectorAll('[data-h-lang]');

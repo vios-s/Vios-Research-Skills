@@ -1,12 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme-default="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found | {{SHORT_TITLE}}</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    /* Same theme resolution as index.html: ?theme=, stored choice, default.
+       Keep data-theme-default and the --bg values in step with index.html. */
+    (function () {
+      var d = document.documentElement, t = new URLSearchParams(location.search).get('theme'), def = d.getAttribute('data-theme-default') || 'dark';
+      try { if (t !== 'light' && t !== 'dark') t = localStorage.getItem('theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = def === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'light' ? 'light' : 'dark');
+      d.setAttribute('data-theme', t);
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', t === 'light' ? '#F7F4EE' : '#000000');
+    })();
+  </script>
   <!-- GitHub Pages serves this file for any missing path, at any depth, so
        asset links must be absolute to the site root. Replace {{BASE_PATH}}
        with the path part of the canonical URL ("/" for a custom domain,

@@ -26,6 +26,7 @@ export default {
 
   'motion.reduce': 'Reduce motion',
   'motion.play': 'Play animations',
+  'theme.light': 'Light theme', // toggle label; aria-pressed carries the state
 
   'rail.label': 'Panels',
   'rail.goTo': 'Go to',

@@ -52,6 +52,9 @@ export default {
     // ctx.mode               'deck' | 'flow'
     // ctx.reducedMotion      boolean
     // ctx.onLangChange(fn)   subscribe; fn(lang)
+    // ctx.theme              'dark' | 'light' (kept current)
+    // ctx.onThemeChange(fn)  subscribe; fn(theme). Needed only for canvas,
+    //                        WebGL or colours computed in JS (see rule 1b)
     // Build DOM / SVG / canvas inside root only. root is sized by the panel
     // layout: fill it (width and height 100%); never use viewport units.
     return {
@@ -72,7 +75,8 @@ In flow mode `enter` is called once, when the panel scrolls into view, with the 
 
 ## Authoring rules
 
-1. **Own only your files**: `js/viz/<name>.js` and `css/viz/<name>.css`. Namespace every rule under `.viz[data-viz="<name>"]`. Use tokens; never hard-code a colour that has a token.
+1. **Own only your files**: `js/viz/<name>.js` and `css/viz/<name>.css`. Namespace every rule under `.viz[data-viz="<name>"]`. Every colour is a semantic token (`var(--ok)`, `var(--text-faint)`, `currentColor`), in CSS, in SVG attributes and in colours set from JavaScript; never a literal colour value.
+1b. **Themes.** The page has a dark and a light theme (`data-theme` on `<html>`). SVG and HTML modules that colour everything through tokens need no theme code: the browser recolours them when the theme changes, in any step, mid-tween included. A module that paints pixels (canvas, WebGL) or reads a computed colour into JavaScript must read colours with `getComputedStyle(root).getPropertyValue('--ok')`, subscribe with `ctx.onThemeChange(fn)` and repaint the current step in `fn`; the subscription is removed for you on `destroy`. `theme:change` on `document` carries `{ theme }` for code outside modules. Check every module in both themes in the harness (`&theme=light`).
 2. **State is a function of the step.** Write one `render(step, { animate })`: each step is a complete, composed state reachable from any other step. Moving by one plays an authored transition (0.6 to 1.2s); jumps and `immediate: true` set the state at once. Kill running timelines first, then set every property any transition animates, containers included: a killed crossfade otherwise leaves its group half transparent (the example module once kept its scene at 0.2 opacity after a jump during the reduced-motion crossfade). Cumulative stories keep earlier layers visible.
 3. **One progress value per object.** Parts of one object (a line and the dot at its head, a bar and its label) are positioned from the same tweened value inside one `apply()` function, never by separate tweens. Separate timelines drift: the dot runs ahead and the line follows.
 4. **Captions are HTML**, rendered by the module for the active step: step indicator `2 / 6` in mono, a title, one or two sentences, using `.viz-caption`, `.viz-caption__step`, `.viz-caption__title`, `.viz-caption__text`. Never bake text into canvas.
@@ -89,9 +93,9 @@ In flow mode `enter` is called once, when the panel scrolls into view, with the 
 
 ## The harness
 
-`dev/harness.html?viz=<name>&lang=en|zh&mode=deck|flow&rm=0|1` mounts one module inside a live copy of its real panel from `index.html` (same markup and CSS, heading included) with the real deck controller and a toolbar: module picker, previous and next step, step counter, replay entrance, language, mode, reduced motion, load state, viewport and mount size. Module and stylesheet are cache-busted, so the harness always runs the latest code.
+`dev/harness.html?viz=<name>&lang=en|zh&mode=deck|flow&rm=0|1&theme=dark|light` mounts one module inside a live copy of its real panel from `index.html` (same markup and CSS, heading included) with the real deck controller and a toolbar: module picker, previous and next step, step counter, replay entrance, language, mode, reduced motion, load state, viewport and mount size. Module and stylesheet are cache-busted, so the harness always runs the latest code.
 
-Use it for every module, at every viewport in the QA matrix, in both languages, in flow mode at 390x844 and with `rm=1`, before looking at the module in the full page (`index.html#<panel id>`).
+Use it for every module, at every viewport in the QA matrix, in both languages and both themes, in flow mode at 390x844 and with `rm=1`, before looking at the module in the full page (`index.html#<panel id>`).
 
 ## Adding a panel or a module
 

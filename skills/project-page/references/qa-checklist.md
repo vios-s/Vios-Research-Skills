@@ -4,7 +4,7 @@ Run this before showing the page to the user, again before the first public push
 
 ## Viewport matrix
 
-Deck mode at each of these, flow mode at the phone size:
+Deck mode at each of these, flow mode at the phone size. The full matrix is viewport x language x theme: every size below, in English and Chinese, in the dark and the light theme (`?theme=dark`, `?theme=light`), unless the brief records a single theme.
 
 | Size | Why |
 |---|---|
@@ -19,6 +19,17 @@ The source page was tested only at the first two sizes before launch; at 1920 wi
 
 Also check: a tablet in deck mode (1024 x 768), a short laptop window (1280 x 600, deck panels step type down), and `?mode=flow` on desktop.
 
+## Both themes
+
+Every check that looks at colour or images runs in both themes: the audit (contrast differs per theme), the hero probe (dark text fails over dark or busy pixels; light text fails over bright ones), screenshots of every panel, and the harness for every module (`&theme=light`).
+
+- [ ] No flash of the wrong theme: open `index.html?theme=light` (and, with a stored dark choice, a plain reload); `data-theme` is set by the inline script in `<head>` before the stylesheets, and the first painted frame is already the right background. Throttle the network to make a flash visible.
+- [ ] The toggle switches every colour, the meta `theme-color`, and every image with `data-src-light`, without resetting the step or the language; `aria-pressed` and the label follow.
+- [ ] The choice persists across a reload and a deep link; `?theme=` overrides it while it stays in the URL, without being stored; pressing the toggle stores the choice and drops `?theme` from the URL.
+- [ ] With `data-theme-default="auto"` and no stored choice, the page follows the operating system and changes live when it does.
+- [ ] Masked photographs meet the page background without a visible rectangle in either theme (per-theme images or framed images, see `visual-system.md`).
+- [ ] The 404 page and the harness honour the theme.
+
 ## Both languages
 
 Every check runs in English and in Chinese (`?lang=zh`). Line counts and breaks differ: a heading that fits in two lines in English can take three in Chinese, and Chinese labels are shorter, so a diagram designed for Chinese overflows in English. Check that Chinese headings use the serif subset (not a fallback) and are never italic, and that the head metadata switches (title, description, `og:locale`).
@@ -28,7 +39,7 @@ Every check runs in English and in Chinese (`?lang=zh`). Line counts and breaks 
 On `index.html`, in the browser console, at every size in the matrix:
 
 ```js
-await import('./dev/audit.js').then(m => m.both())
+await import('./dev/audit.js').then(m => m.all())   // dark and light, EN and ZH; m.both() runs the current theme only
 ```
 
 It visits every panel in both languages and reports per panel: text extent against the viewport (`OVER` if text leaves the panel or runs under the nav), title size and line count, mount size, `PHOTO-TEXT FAIL` for any photograph overlapping a text box (unless the frame is marked `data-photo-overlay="by-design"`), and `MIN-TEXT FAIL` for any visible text rendered under 12px, SVG text included. `CONTRAST FAIL` lists visible text below 4.5:1 (3:1 at 24px and up) at the panel's first and last step, with the colour multiplied through every ancestor's opacity (group opacity used for dimming is the usual cause) against the nearest opaque background; decorative glyphs opt out with `data-contrast="by-design"`. A `chrome:` line covers the nav and rail. The target is a report with no `OVER`, no `FAIL`, every title at most two lines, and every mount at a size the module fills.
@@ -37,17 +48,17 @@ When an automated or outside review arrives on the pull request, reproduce each 
 
 ## The hero probe
 
-The audit treats the hero photograph's box overlap as intended; whether anything lit actually comes near the text is measured by `dev/hero-probe.js`, on `index.html` with the real hero image, at every size in the matrix and in both languages:
+The audit treats the hero photograph's box overlap as intended; whether any pixel near the text actually drops its contrast is measured by `dev/hero-probe.js`, on `index.html` with the real hero image (both theme versions), at every size in the matrix, in both languages and both themes:
 
 ```js
 const m = await import('./dev/hero-probe.js');
 m.line(await m.probe())   // subject region from the img's data-subject, or pass { subject: { x0, x1, y0, y1 } }
 ```
 
-It samples the image through `object-fit: cover`, `object-position` and the CSS mask model, and reports the headline line count, `clr` (smallest distance in px from any text box to a visible pixel brighter than the threshold), the box area and the area at half mask strength or more as percentages of the viewport, and whether the subject region is inside the crop. Targets, agreed as numbers on both sides:
+It samples the image through `object-fit: cover`, `object-position` and the CSS mask model, and reports the headline line count, `clr` (smallest distance in px from any text box to a visible pixel that, blended with the page background through the mask, would drop that box's text below 4.5:1 against its own colour; gradient text uses its weakest stop), the box area and the area at half mask strength or more as percentages of the viewport, and whether the subject region is inside the crop. Targets, agreed as numbers on both sides:
 
 - [ ] Headline at most two lines.
-- [ ] `clr` at least 24 (or `null`: nothing lit at all).
+- [ ] `clr` at least 24 (or `null`: no pixel fails anywhere), in both themes.
 - [ ] Visible photograph area (`half`) at least 27 percent of the viewport (agree the number with the user; do not reach clearance by shrinking the picture).
 - [ ] Subject region inside the crop and 100 percent visible.
 
