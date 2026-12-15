@@ -25,6 +25,14 @@ In the console: `deck.next()`, `deck.prev()`, `deck.goTo('idea', 2)`, and the la
 await import('./dev/audit.js').then(m => m.both())
 ```
 
+and the hero probe, once the real hero image is in place (set `data-subject="x0,y0,x1,y1"` on its `img` to the region of the picture that must stay in view, as fractions of the image):
+
+```js
+const m = await import('./dev/hero-probe.js'); m.line(await m.probe())
+```
+
+Targets at every size from 1280 x 720 to 2560 x 1440, in both languages: headline at most two lines, `clr` (lit pixel to text) at least 24px, visible photograph (`half`) at least 27 percent of the viewport, subject fully in the crop.
+
 ## 3. Replace the placeholders
 
 Search for `{{` in `index.html`, `404.html`, `sitemap.xml` and `js/strings/`. The canonical URL is absolute and ends in `/`; write it only once the repository's final owner and domain are known. The placeholder copy states the copy budget for its own slot: replace it with real copy that obeys the same rule. The deploy workflow fails while any `{{PLACEHOLDER}}` remains.
@@ -63,13 +71,14 @@ index.html              the page: eight panels, one per layout type
 css/tokens.css          colours, fonts, type scale, spacing, named text styles
 css/base.css            reset, deck and panel layouts, nav, rail, components
 css/viz/<name>.css      one stylesheet per diagram module
-js/main.js              boot: deck, nav, language and motion toggles, viz loader
+js/main.js              boot: deck, nav, language and motion toggles, hero measure, viz loader
 js/deck.js              paged deck controller (steps, input, hash, rail, flow fallback)
 js/i18n.js              t(), setLang(), onLangChange(), head metadata
 js/strings/en.js, zh.js all page strings
 js/viz/example-steps.js reference diagram module (3 steps)
 dev/harness.html        one module at a time, with step controls
 dev/audit.js            fit, photo-over-text and minimum text size audit
+dev/hero-probe.js       hero clearance, visible photo area and subject crop, any image
 tools/fetch-deps.py     pinned downloads with SHA-256 checks
 tools/build-cjk-subset.py  Chinese heading font subset
 assets/img/placeholder.svg stand-in for photographs: replace with real images

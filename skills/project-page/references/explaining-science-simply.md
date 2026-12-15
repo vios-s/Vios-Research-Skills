@@ -77,6 +77,27 @@ For every panel, write the sentence you hope a reader would say after ten second
 
 Record the intended retell per panel in the brief's storyboard so reviewers can apply the test.
 
+## Choosing what each panel shows
+
+Start from the question the reader would ask at that point in the page, then pick the simplest visual that answers it. If a panel seems to need two of these, it is two panels.
+
+| The reader's question | Simplest visual that answers it | Build-up, one step per gesture |
+|---|---|---|
+| What are the options? | A **fork**: one starting point branching into the alternatives, the chosen path highlighted | the shared start, then the branches, then the choice and why |
+| Where does this sit? | A **ladder** (levels) or a **map** (neighbours) with the new work marked | what readers already have, credited to its owners, then the new rung or region |
+| What gets stored? | A **record** or **card**: one filled-in example entry with its fields labelled | the empty card, then the fields filling in, then one field highlighted as new |
+| What repeats? | A **ring**: the stages of the cycle as labelled stations, a pulse travelling between them | the stations, then one full turn, then what changes on the next turn |
+| What would it do with my data? | A **worked example on familiar plots**: the reader's everyday curve or view, with short notes appearing beside it | the plain plot, then the event, then the system's note or correction |
+| How do the parts connect? | A **layered build-up**: the parts added one layer at a time, connections drawn as each arrives | the core, then each surrounding part, then the flows between them |
+| How would you compare? | **Lanes**: one row per option or condition, the same measure along each | the lanes, then the measure, then where they differ (no invented results) |
+| What happens in what order? | A **stepper**: numbered stages, one highlighted per step | each stage in turn, with one line on what goes in and what comes out |
+
+Rules that go with the table:
+
+- The visual answers the question in the panel's heading; if the heading asks something else, change one of them.
+- Keep the reader's own vocabulary on the labels, and the formal names in small type or "In full".
+- A visual that only decorates (a field of dots, a rotating shape) answers none of these questions: give it labelled stations and a meaning, or cut it.
+
 ## Before and after
 
 Invented, generic examples of rewrites that apply the techniques above.

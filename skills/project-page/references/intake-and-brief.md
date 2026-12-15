@@ -10,13 +10,13 @@ Ask these together, with a proposed default for each, so the user can answer "de
 |---|---|---|---|
 | 1 | Who reads the page, what do they already know, what do they not know, and on which devices? | Sets the depth of every sentence, how many concepts need a diagram, and the phone strategy. | Researchers from a neighbouring field, on a laptop; phones get a scrolling version. |
 | 2 | Which document is the single source of facts? What must not appear (unpublished numbers, partner names, internal plans)? | Every claim and number is checked against it. Facts added later need a second review. | The PDF the user supplied; nothing outside it. |
-| 3 | Paged deck (one gesture = one step) or long scrolling page? What happens on phones? | Changing midway rewrote the brief's interaction chapters and the whole skeleton once. | Paged deck on desktop and tablet; flow (scrolling) mode below 768px wide or 560px tall. |
+| 3 | Paged deck (one gesture = one step) or long scrolling page? What happens on phones? | Changing midway rewrote the brief's interaction chapters and the whole skeleton once. Diagrams composed for a landscape screen do not fit a portrait one, so paged phones mean a second, portrait layout for every diagram; decide now, because it roughly doubles the diagram work. | Paged deck on desktop and tablet; flow (normal scrolling, every diagram in its final state) below 768px wide or 560px tall. |
 | 4 | Two or three reference sites, and what exactly is liked about each? | Typography, imagery style and animation style follow from them; late references mean redoing all three. | Editorial serif headings with very few words per screen; a figure that evolves step by step beside a short caption. |
 | 5 | Languages, and which is the default? | Every string, every label inside diagrams, line breaks and a CJK font subset. | English default with a Simplified Chinese toggle, `?lang=zh`. |
 | 6 | Tone and colour mood. | Tokens, imagery briefs, motion character. | Dark, calm, premium; one warm accent. |
 | 7 | Public or private? Indexed by search engines? | Decides `robots`, sitemap, structured data, and which files may sit in a public repository. | Public and indexed; internal working files excluded by `.gitignore`. |
-| 8 | Final repository owner and domain? Will the repository be transferred to an organisation? | Canonical URL, `og:url`, hreflang, sitemap and JSON-LD all hold absolute URLs. | Ask; do not guess. Write absolute URLs only after the answer. |
-| 9 | When the operating system asks for reduced motion, are animations on or off by default? | If motion carries the explanation, the usual "follow the OS" default removes the explanation. | Motion on by default, a visible toggle in the nav, `?rm=1`, and a complete static version. |
+| 8 | Final repository owner and domain? Will the repository be transferred to an organisation? | Canonical URL, `og:url`, hreflang, sitemap and JSON-LD all hold absolute URLs. | Ask; do not guess. Before the first push, verify with `gh repo view` and `gh api repos/<owner>/<repo>/pages` (`seo-and-deploy.md`), then write absolute URLs. |
+| 9 | When the operating system asks for reduced motion, are animations on or off by default? | If motion carries the explanation, the usual "follow the OS" default removes the explanation. The setting is often on without the reader choosing it (remote desktop sessions, managed Windows machines). | Motion on by default, a visible toggle in the nav, `?rm=1`, and a complete static version. |
 | 10 | What is the one action the page asks for, and where does it point? | The single primary button appears in the nav, hero and closing panel. | Read the full document (PDF), opening in a new tab. |
 | 11 | Names, affiliations and roles exactly as they should appear; any logos permitted? | Wrong credit is the most damaging error on a collaboration page. | Names in text only, no logos or crests. |
 | 12 | Deadline and who reviews before publishing? | Determines whether subagents are worth their coordination cost. | One reviewer, the user, before the first public push. |
@@ -74,7 +74,7 @@ Base: `third_party/landing-page-design/UPSTREAM_SKILL.md` Part B, with the overr
 ## 4b. Imagery
 | File (`assets/img/`) | Size | Panel and placement | Prompt summary |
 |---|---|---|---|
-| `hero.webp` | 2400 x 1350 | `top`: subject on the right, headline on the image's own dark left side | <...> |
+| `hero.webp` | 2400 x 1350 | `top`: shown below the headline, right half; subject right of centre in the upper two thirds; record its region for `data-subject` | <...> |
 | `og.png` | 1200 x 630 | social card | <...> |
 All photographs are illustrations unless stated; alt text starts with "Illustration:".
 

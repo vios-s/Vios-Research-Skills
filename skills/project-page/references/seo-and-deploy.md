@@ -13,8 +13,15 @@ Indexing also decides what may sit in a public repository: never the brief, refe
 
 Before writing the canonical URL:
 
-- Who owns the repository now, and will it be transferred (for example to an organisation)? The source page's repository was transferred just before the first push and every absolute URL had to be rewritten.
-- Which Pages mode: from a branch, or by GitHub Actions? The scaffold uses Actions.
+- Who owns the repository now, and will it be transferred (for example to an organisation)? The source page's repository was transferred just before the first push and every absolute URL had to be rewritten. A renamed or transferred repository keeps accepting pushes at the old address, so nothing fails: `git push` only prints "This repository moved. Please use the new location" with the new URL. Check before writing URLs:
+
+  ```bash
+  gh repo view <owner>/<repo> --json nameWithOwner,url   # the real owner and name after any transfer or rename
+  gh api repos/<owner>/<repo>/pages                     # build_type: "workflow" (Actions) or "legacy" (branch); html_url: the served address
+  ```
+
+  A 404 from the second command means Pages is not enabled yet. After a transfer, update the remote too: `git remote set-url origin <new url>`.
+- Which Pages mode: from a branch, or by GitHub Actions? The scaffold uses Actions; in the repository settings, Pages source must be "GitHub Actions" (`build_type: workflow`).
 - Project site (`https://<owner>.github.io/<repository>/`) or custom domain (`https://<domain>/`)?
 
 Then replace `{{CANONICAL_URL}}` (absolute, ending in `/`) everywhere it occurs: `index.html` (canonical, hreflang, `og:url`, `og:image`, `twitter:image`, JSON-LD), `sitemap.xml`, and `{{BASE_PATH}}` (the path part, for example `/<repository>/`) in `404.html`.

@@ -333,6 +333,42 @@ export function initLangToggles() {
 }
 
 /* ------------------------------------------------------------------------
+   Hero: the photograph's top edge follows the bottom of the headline. The
+   offset is measured from layout (offsetTop ignores the entrance slide) and
+   stored on the panel as --hero-h1-bottom; CSS falls back to 46 percent.
+   Right of the headline's ink plus 24px the photograph may rise to its box's
+   top edge: --hero-clear-x, in box pixels, stored on .hero__media. Both are
+   re-measured on boot, resize, font load, language change and any size
+   change of the headline. dev/hero-probe.js checks the result.
+   ------------------------------------------------------------------------ */
+export function initHeroMeasure() {
+  const panel = document.querySelector('.panel--hero');
+  const h1 = panel && panel.querySelector('.hero__title');
+  if (!h1) return;
+  const measure = () => {
+    let y = h1.offsetHeight, el = h1;
+    while (el && el !== panel) { y += el.offsetTop; el = el.offsetParent; }
+    if (el !== panel) return; // the panel must be in the headline's offsetParent chain
+    const v = `${Math.round(y)}px`;
+    if (panel.style.getPropertyValue('--hero-h1-bottom') !== v) panel.style.setProperty('--hero-h1-bottom', v);
+    const media = panel.querySelector('.hero__media');
+    if (!media) return;
+    let right = 0;
+    h1.querySelectorAll('.hero__line').forEach((line) => {
+      const rg = document.createRange(); rg.selectNodeContents(line);
+      [...rg.getClientRects()].forEach((b) => { if (b.width) right = Math.max(right, b.right); });
+    });
+    const x = `${Math.max(0, Math.round(right + 24 - media.getBoundingClientRect().left))}px`;
+    if (media.style.getPropertyValue('--hero-clear-x') !== x) media.style.setProperty('--hero-clear-x', x);
+  };
+  measure();
+  window.addEventListener('resize', measure);
+  onLangChange(measure);
+  if (document.fonts) { document.fonts.ready.then(measure); document.fonts.addEventListener?.('loadingdone', measure); }
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(h1);
+}
+
+/* ------------------------------------------------------------------------
    Boot
    ------------------------------------------------------------------------ */
 function boot() {
@@ -353,6 +389,7 @@ function boot() {
   initNav();
   initAnchors();
   initLangToggles();
+  initHeroMeasure();
   deck.start();
   mountAll(deck);
   html.classList.add('booted');

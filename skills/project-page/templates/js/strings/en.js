@@ -39,7 +39,7 @@ export default {
   'panel.references': 'References',
 
   'hero.eyebrow': '{{KIND_OF_WORK}} · {{STATUS}} · {{DATE}}',
-  'hero.title1': 'A heading of at most twelve words,',
+  'hero.title1': 'A heading in two short lines,',
   'hero.title2': 'with one <em class="accent">accent phrase</em>',
   'hero.sub': 'One sentence a newcomer could repeat: what this is and who it is for. Add a second only if it names who is involved.',
   'hero.byline': '{{AUTHOR_NAME}}, {{AFFILIATION}}.',

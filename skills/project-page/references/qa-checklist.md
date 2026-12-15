@@ -15,7 +15,7 @@ Deck mode at each of these, flow mode at the phone size:
 | 2560 x 1440 | large monitor: root font steps up, columns widen |
 | 390 x 844 | phone, flow mode: no horizontal overflow, every diagram in its final state |
 
-The source page was tested only at the first two sizes before launch; at 1920 wide the hero headline ran over the photograph, because the content was centred while the photograph was pinned to the viewport's right edge.
+The source page was tested only at the first two sizes before launch; at 1920 wide the hero headline ran over the photograph, because the content was centred while the photograph was pinned to the viewport's right edge. Anything positioned against the viewport edge while the content column is centred must be tested at 1536, 1920 and 2560; above the container width the two drift apart.
 
 Also check: a tablet in deck mode (1024 x 768), a short laptop window (1280 x 600, deck panels step type down), and `?mode=flow` on desktop.
 
@@ -33,6 +33,24 @@ await import('./dev/audit.js').then(m => m.both())
 
 It visits every panel in both languages and reports per panel: text extent against the viewport (`OVER` if text leaves the panel or runs under the nav), title size and line count, mount size, `PHOTO-TEXT FAIL` for any photograph overlapping a text box (unless the frame is marked `data-photo-overlay="by-design"`), and `MIN-TEXT FAIL` for any visible text rendered under 12px, SVG text included. The target is a report with no `OVER`, no `FAIL`, every title at most two lines, and every mount at a size the module fills.
 
+## The hero probe
+
+The audit treats the hero photograph's box overlap as intended; whether anything lit actually comes near the text is measured by `dev/hero-probe.js`, on `index.html` with the real hero image, at every size in the matrix and in both languages:
+
+```js
+const m = await import('./dev/hero-probe.js');
+m.line(await m.probe())   // subject region from the img's data-subject, or pass { subject: { x0, x1, y0, y1 } }
+```
+
+It samples the image through `object-fit: cover`, `object-position` and the CSS mask model, and reports the headline line count, `clr` (smallest distance in px from any text box to a visible pixel brighter than the threshold), the box area and the area at half mask strength or more as percentages of the viewport, and whether the subject region is inside the crop. Targets, agreed as numbers on both sides:
+
+- [ ] Headline at most two lines.
+- [ ] `clr` at least 24 (or `null`: nothing lit at all).
+- [ ] Visible photograph area (`half`) at least 27 percent of the viewport (agree the number with the user; do not reach clearance by shrinking the picture).
+- [ ] Subject region inside the crop and 100 percent visible.
+
+If a fix is needed, prefer moving the image below the headline and cropping its sides over making it narrower. When you change the hero mask in `css/base.css`, change the probe's mask model with it.
+
 ## Interaction
 
 - [ ] Boots in deck mode with no console errors or warnings from the page's own code.
@@ -40,7 +58,8 @@ It visits every panel in both languages and reports per panel: text extent again
 - [ ] Keys: `ArrowDown/Up`, `PageDown/Up`, `Space`, `Shift+Space`, `Home`, `End`.
 - [ ] Touch swipe on a touch device or emulation.
 - [ ] Every multi-step panel: forwards through every step, backwards through every step, jump to it from the rail and the nav, rapid flicks in both directions. No stuck or half-finished state.
-- [ ] Hash deep links: `index.html#<id>` opens that panel settled; the hash follows the reader.
+- [ ] Hash deep links: `index.html#<id>` opens that panel settled; the hash follows the reader. Deep links and `immediate` jumps must not depend on a tween finishing: load a deep link in a background tab, then switch to it, and it must already be settled.
+- [ ] No other panel shows through: inactive panels have `opacity: 0` as well as `visibility: hidden` (a child with its own `visibility: visible` shows through a hidden parent).
 - [ ] Rail: one tick per panel, labels in both languages, current panel and `n / N`.
 - [ ] Nav: current section highlighted; mobile menu opens, traps nothing, closes with `Escape`.
 - [ ] Language toggle: every visible string switches, including inside diagrams, without resetting the step.
@@ -48,7 +67,8 @@ It visits every panel in both languages and reports per panel: text extent again
 - [ ] Reduced motion: every step shows its settled state; no travel, no loops.
 - [ ] Flow mode: panels stack, diagrams show their final state with all captions; no horizontal scroll at 390px.
 - [ ] JavaScript disabled: a readable scrolling document.
-- [ ] Every animation watched in a visible, focused browser window (see `motion.md`).
+- [ ] Every animation watched in a visible, focused browser window (see `motion.md`). The reviewer's own look is the acceptance test; any agent report that says "could not watch real motion" lists the first places to look.
+- [ ] Reduced motion tested on purpose, and the default checked on a machine or session that reports `prefers-reduced-motion` without the reader choosing it (remote desktop, managed Windows): the page follows the agreed motion policy and the toggle is visible.
 - [ ] Keyboard focus visible; skip link works; one `h1`, one `h2` per panel; every diagram has a text summary.
 
 ## Content

@@ -8,7 +8,7 @@ Fill the imagery table in the brief (section 4b of the template) before generati
 
 | Placement | Size | Composition |
 |---|---|---|
-| Hero, text on the image's own dark side | 2400 x 1350 | subject in the right 55 percent, left side near-black |
+| Hero, shown below and right of the headline | 2400 x 1350 | subject in the right half and upper two thirds (cover fit crops the sides; the default object-position is `100% 30%`); edges fall to near-black |
 | Panel backdrop, question top left | 2400 x 1350 | subject lower right, upper left near-black |
 | Strip above cards | 2400 x 900 | subject spread horizontally, soft edges |
 | Square beside a list | 1600 x 1600 | subject centred, dark border |
@@ -67,7 +67,7 @@ The source page used exactly this metric, the share of pixels brighter than 40/2
 
 - Shown at opacity 1 in its own area, with at most a soft edge mask into the black page.
 - Text overlaps a photograph only on the photograph's own dark negative space, and the frame carries `data-photo-overlay="by-design"`; `dev/audit.js` reports every other overlap as PHOTO-TEXT FAIL.
-- Check the hero at 1920x1080 and 2560x1440: content is centred, the photograph bleeds to the viewport edge, and on wide screens the two can meet. The scaffold ties the photograph's left edge to the content column for this reason.
+- Check the hero at every size in the QA matrix with `dev/hero-probe.js` (set `data-subject` on the img to the subject's region): headline at most two lines, no lit pixel within 24px of text, visible photograph area at least the agreed share of the viewport, subject fully in the crop. The scaffold ties the photograph's left edge to the content column and its top edge to the measured headline, because a centred column and a viewport-edge image meet on wide screens.
 - Alt text describes the picture and starts with "Illustration:" for generated images; it exists in both languages (`img.*` keys).
 - If an image is missing, the panel still looks composed (the frame collapses). Check this by renaming the file once.
 

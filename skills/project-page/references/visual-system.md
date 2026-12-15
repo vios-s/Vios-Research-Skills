@@ -78,8 +78,10 @@ Words of position must match the diagram: when a diagram changes direction (a la
 ## Imagery rules
 
 - **Every panel carries a visual**: a diagram module or a photograph.
-- **Photographs at full strength in their own area**: opacity 1, beside or below the text, or with the text on the photograph's own dark negative space (the hero). At most a soft edge mask into the black page. Never a photograph at 20 to 45 percent opacity behind text.
+- **Photographs at full strength in their own area**: opacity 1, beside or below the text (the hero's photograph starts below the headline). Text may meet a photograph only on its own dark negative space, measured clear of lit pixels. At most a soft edge mask into the black page. Never a photograph at 20 to 45 percent opacity behind text.
 - **A dark page needs bright images.** The subject is bright; the image brings its own black negative space. Check exposure numerically (`image-generation.md`).
+- **Tie images to the content, not the viewport edge.** With a centred content column, an image anchored to the viewport edge drifts towards the text above the container width (1920, 2560). Position it from the container or from measured text: the scaffold's hero sets `--hero-h1-bottom` and `--hero-clear-x` from the rendered headline (`initHeroMeasure()` in `js/main.js`), starts the photograph below the headline at half the content width, and keeps the text under the headline in the left 46 percent.
+- **Overlap fixes keep the showpiece.** Write the target on both sides: no lit pixel within 24px of any text AND a minimum visible image area (the source hero: at least 27 percent of the viewport). Prefer a vertical rule (image below the headline, `object-fit: cover`, cropped at the sides) over shrinking the image into the space beside the text. `dev/hero-probe.js` measures both with any image; mark the part of the picture that must stay in view with `data-subject` on the `img`.
 - **Missing files must not break the layout**: images use `onerror="this.remove()"`, and `.photo-frame:not(:has(img))` collapses the frame.
 - **Photographs are illustrations** unless they are real photographs of the real thing: alt text starts with "Illustration:", and none is captioned as a real facility.
 - **Text inside diagrams is at least 12px rendered**, measured by `dev/audit.js` at the smallest target viewport; SVG text scales with its viewBox and silently drops below 12px (the example module sets its label size from the rendered scale).
@@ -90,7 +92,7 @@ Words of position must match the diagram: when a diagram changes direction (a la
 
 | Class | Use |
 |---|---|
-| `panel--hero` | full-viewport opener; photograph in the lower right, bleeding to the viewport edge but tied to the content column so the headline never meets the lit subject |
+| `panel--hero` | full-viewport opener; text in the upper part (`max(panel padding, 15vh)`); photograph below the headline from half the content width to the viewport's right and bottom edges, top edge measured from the headline, masked clear for 24px around the text |
 | `panel--center panel--rq` | the reader's question, large, with words lighting in sequence (`data-tagline`), "In full" under it, photograph lower right |
 | `panel--split` | text column and diagram column, equal widths; stacks below 1024px |
 | `panel--wide` | heading row, near full-width diagram, chips row (`data-show-on-last`) |

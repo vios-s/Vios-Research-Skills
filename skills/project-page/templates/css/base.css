@@ -624,12 +624,18 @@ html.is-deck body {
    content container's left + 50 percent of the content width, bleeding to the
    viewport's right and bottom edges; top tied to the bottom of the headline
    (--hero-h1-bottom, measured by js/main.js), less a small overlap that the
-   top fade covers. object-fit: cover crops the picture at the sides instead
-   of shrinking it; object-position keeps the gripper (right of centre, upper
-   half of the picture) in view. Fades: the left 14 percent of the box, and
-   the top from fully clear over the overlap plus 24px (so nothing lit sits
-   within 24px of the headline) to full strength. dev/hero-probe.js checks
-   clearance, area and the gripper crop. */
+   top fade covers. The box is tied to the content container, not to the
+   viewport edge, so it keeps its place above the container width (1920,
+   2560). object-fit: cover crops the picture at the sides instead of
+   shrinking it; set object-position so the picture's subject stays in view
+   (the default keeps the right edge and the upper third). Fades: the left 14
+   percent of the box, and the top from fully clear over the overlap plus
+   24px (so nothing lit sits within 24px of the headline) to full strength.
+   Right of the headline's ink plus 24px (--hero-clear-x, also measured by
+   js/main.js) the picture may come up to the box's top edge with only a
+   48px fade, which gives a short headline a larger photograph.
+   dev/hero-probe.js checks clearance, visible area and the subject crop;
+   keep its mask model in step with these rules. */
 @media (min-width: 768px) {
   .hero__media {
     --hero-cw: min(100%, calc(var(--container) + var(--gutter) * 2));
@@ -639,39 +645,29 @@ html.is-deck body {
     left: calc((100% - var(--hero-cw)) / 2 + var(--gutter) + (var(--hero-cw) - var(--gutter) * 2) * 0.5);
     width: auto;
     height: auto;
-    -webkit-mask-image:
-      linear-gradient(90deg, transparent 0%, #000 14%),
-      linear-gradient(to bottom, transparent 0, transparent calc(var(--hero-overlap) + 24px), #000 calc(var(--hero-overlap) + 24px + 12%));
-    mask-image:
-      linear-gradient(90deg, transparent 0%, #000 14%),
-      linear-gradient(to bottom, transparent 0, transparent calc(var(--hero-overlap) + 24px), #000 calc(var(--hero-overlap) + 24px + 12%));
+    /* Mask layers, combined bottom up: (right of the headline AND a short
+       top fade) OR the long top fade, then AND the left fade */
+    --hero-fade-a: linear-gradient(90deg, transparent 0%, #000 14%);
+    --hero-fade-b: linear-gradient(to bottom, transparent 0, transparent calc(var(--hero-overlap) + 24px), #000 calc(var(--hero-overlap) + 24px + 12%));
+    --hero-fade-c: linear-gradient(to bottom, transparent 0, #000 48px);
+    --hero-fade-d: linear-gradient(90deg, transparent var(--hero-clear-x, 100%), #000 calc(var(--hero-clear-x, 100%) + 64px));
+    -webkit-mask-image: var(--hero-fade-a), var(--hero-fade-b), var(--hero-fade-c), var(--hero-fade-d);
+    -webkit-mask-composite: source-in, source-over, source-in, source-over;
+    mask-image: var(--hero-fade-a), var(--hero-fade-b), var(--hero-fade-c), var(--hero-fade-d);
+    mask-composite: intersect, add, intersect, add;
   }
-  .hero__media .photo { object-position: 90% 30%; }
+  .hero__media .photo { object-position: 100% 30%; }
   /* The text under the headline stays in the left 46 percent, clear of the
      photograph's lit area */
   .panel--hero .hero__sub, .panel--hero .hero__byline { max-width: min(var(--measure), 46%); }
   .panel--hero .hero__actions { max-width: 46%; }
 }
 .is-deck .panel--hero .panel__inner { gap: 0; }
-/* Fallback ornament: visible until the hero-field viz reports ready */
-.hero__ring {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  right: calc(var(--gutter) * -1 - 8vw);
-  width: min(64vw, 760px);
-  aspect-ratio: 1;
-  height: auto;
-  transform: translateY(-50%);
-  pointer-events: none;
-  transition: opacity 900ms var(--ease);
+/* Deck, wide screens: the text sits in the upper part of the panel so the
+   photograph below the headline gets more height */
+@media (min-width: 768px) {
+  .is-deck .panel--hero .panel__inner { justify-content: flex-start; padding-top: max(var(--panel-pad-top), 15vh); }
 }
-.hero__ring-track { fill: none; stroke: var(--stroke-2); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.hero__ring-inner { fill: none; stroke: var(--stroke-1); stroke-width: 1; stroke-dasharray: 2 6; vector-effect: non-scaling-stroke; }
-.hero__ring-dot { fill: var(--accent); }
-.hero__ring-orbit { transform-origin: 300px 300px; transform-box: view-box; animation: orbit 28s linear infinite; }
-.panel--hero:has(> .viz[data-viz-state="ready"]) .hero__ring,
-.panel--hero:has(.hero__media img) .hero__ring { opacity: 0; }
 
 .viz.viz--backdrop { position: absolute; inset: 0; z-index: -1; }
 
@@ -751,7 +747,6 @@ html.is-deck body {
     mask-composite: add;
   }
   .hero__media .photo { object-position: 72% 50%; }
-  .hero__ring { top: auto; bottom: -34%; right: -40%; width: 120vw; transform: none; }
 }
 
 /* =========================================================================
@@ -1092,7 +1087,6 @@ em.accent .tw.is-lit { color: var(--accent); }
 body { transition: opacity var(--dur-fast) var(--ease); }
 
 .reduced-motion .mark__orbit,
-.reduced-motion .hero__ring-orbit,
 .reduced-motion .scroll-cue__line::after { animation: none; }
 .reduced-motion .scroll-cue__line::after { transform: none; opacity: 0.6; }
 .reduced-motion .mobile-menu__links > li,

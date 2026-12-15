@@ -204,18 +204,13 @@
 
     <!-- 01 ================= Hero with photograph ================= -->
     <section id="top" class="panel panel--hero" data-panel data-nav-group="top" data-name-key="panel.top" aria-labelledby="hero-title">
-      <!-- The photograph's own dark side carries the headline: data-photo-overlay="by-design" tells dev/audit.js this overlap is intended -->
-      <div class="hero__media photo-frame" data-photo-overlay="by-design"><img class="photo" width="1600" height="900" src="assets/img/placeholder.svg" alt="Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated" data-i18n-attr="alt:img.hero" fetchpriority="high" onerror="this.remove()"></div>
-      <svg class="hero__ring" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
-        <circle class="hero__ring-track" cx="300" cy="300" r="240"/>
-        <circle class="hero__ring-inner" cx="300" cy="300" r="180"/>
-        <g class="hero__ring-orbit"><circle class="hero__ring-dot" cx="300" cy="60" r="5"/></g>
-      </svg>
+      <!-- On wide screens the photograph sits below the headline and right of the text column; its box starts 16px above the headline's bottom under a fully clear fade, so data-photo-overlay="by-design" tells dev/audit.js that box overlap is intended. dev/hero-probe.js measures the real clearance; data-subject (x0,y0,x1,y1 as fractions of the image) marks the part of the picture that must stay in view, so update it with the image. -->
+      <div class="hero__media photo-frame" data-photo-overlay="by-design"><img class="photo" width="1600" height="900" src="assets/img/placeholder.svg" data-subject="0.54,0.42,0.69,0.68" alt="Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated" data-i18n-attr="alt:img.hero" fetchpriority="high" onerror="this.remove()"></div>
 
       <div class="panel__inner container hero__inner">
         <p class="hero__eyebrow caption-4 mono upper text-muted" data-enter data-i18n="hero.eyebrow">{{KIND_OF_WORK}} · {{STATUS}} · {{DATE}}</p>
         <h1 id="hero-title" class="hero__title display-1" data-enter data-panel-title>
-          <span class="hero__line" data-i18n="hero.title1">A heading of at most twelve words,</span>
+          <span class="hero__line" data-i18n="hero.title1">A heading in two short lines,</span>
           <span class="hero__line" data-i18n-html="hero.title2">with one <em class="accent">accent phrase</em></span>
         </h1>
         <p class="hero__sub body-7 text-muted" data-enter data-i18n="hero.sub">One sentence a newcomer could repeat: what this is and who it is for. Add a second only if it names who is involved.</p>
