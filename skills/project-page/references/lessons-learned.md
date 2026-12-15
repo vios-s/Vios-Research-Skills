@@ -1,0 +1,92 @@
+# Lessons learned
+
+These come from building one complete project page for a research proposal: a dark, bilingual, paged deck with fifteen panels and nine animated diagram modules, built by a lead agent with parallel subagents. Every lesson corresponds to one real piece of rework or one problem that nearly shipped. Each is written as a rule, followed by the failure it prevents.
+
+## 1. Six decisions to make before starting
+
+Changing any of these midway means rework. Settle them in the first message (questions and defaults: `intake-and-brief.md`).
+
+1. **Interaction model: long scrolling page or one page per gesture.** Failure prevented: the build switched from scrolling to a paged deck midway, and four chapters of the brief plus the whole skeleton had to be rewritten.
+2. **Reference sites: two or three pages the user likes, and what exactly is liked about each** (for example, one site's "explain while you scroll" figures, another's large serif headings with very few words). Failure prevented: references that arrive late force fonts, image style and animation style to be redone.
+3. **Readers and devices.** They set the depth of the copy and the phone strategy. Failure prevented: copy pitched at the wrong level. (On the source page the readers were domain scientists, not AI specialists, so every concept got an animation; they read on computers, so phones got a scrolling fallback.)
+4. **Public or private, indexed or not.** Decides `noindex` versus SEO work, and which files may enter a public repository. Failure prevented: internal working files published, or SEO work wasted on a private link.
+5. **Deployment location: the repository's final owner and domain.** Failure prevented: the repository was transferred to an organisation just before the first push, and every canonical URL written into the page had to be changed.
+6. **What animations do under the system's "reduce motion" setting.** The default is to follow the system and go static. Failure prevented: if the animations are the core of the page, following the default silently removes the explanation; decide explicitly to keep motion on by default and provide a toggle.
+
+## 0. The most important rule: make complex science simple
+
+A person who does not know the project can only understand it through this page, so being understood ranks above being complete. What worked (full method: `explaining-science-simply.md`):
+
+- **Start from a question the reader already has, in their own field's words**, not from the method's name. Failure prevented: readers bounce off a first screen that names a technique they do not know.
+- **One idea per screen**: a short heading and at most two sentences. Failure prevented: panels that say two things are read as saying nothing.
+- **Draw rather than write**: every abstract statement gets a diagram that builds up one step at a time as the reader advances; each step adds one layer. Failure prevented: abstract nouns nobody can picture.
+- **Use plots and views the readers use every day for the worked example**: show how the new system would reason on their familiar interfaces and curves, with a few short "notes" beside it. Failure prevented: an example in an unfamiliar visual language that the reader cannot connect to their own work.
+- **Give a locating map**: a ladder or map showing where the new work sits relative to what readers already have, crediting existing achievements to their owners. Failure prevented: readers cannot tell what is new, and partners feel their work is dismissed.
+- **Colours with fixed meaning**: one colour each for normal, failure, flagged for review and corrected, so state changes are visible at a glance. Failure prevented: the same colour meaning different things on different panels.
+- **Every animation must answer "what is it explaining?"** Any that cannot gets labels or gets deleted. Failure prevented: decorative motion that newcomers try and fail to interpret.
+- **Plain language first, the precise statement in small type**: the short sentence on top, the complete formal wording underneath in small type labelled "In full". Failure prevented: either experts miss the rigour or newcomers are stopped by it.
+- **Honesty**: conditional voice (would, could) for work not yet done, "Illustration" on schematic figures, only numbers from the source document. Failure prevented: a proposal that reads as a claim of results.
+- **The test: can a researcher from the neighbouring field retell this screen in one sentence after ten seconds?** Failure prevented: panels that only make sense to the author.
+
+## 2. Content
+
+- **One source, no added facts.** Use the source PDF as the only basis and only numbers that appear in it; conditional voice for unbuilt work; label schematic figures "Illustration"; state in the footer that the page is not an official page of the institutions involved. Failure prevented: invented or unverifiable claims on a public page with partners' names on it.
+- **Write the copy budget as numbers.** Heading at most 12 English words or 22 Chinese characters and at most two lines; body at most two short sentences. Long sentences such as the research question become one short sentence plus an "In full" statement in small type. Failure prevented: without numbers, both languages drift long (the first draft was judged too wordy).
+- **Words of position must agree with the figure.** After a ladder was flipped so that level 1 sat at the top, "the step above" in the copy pointed the wrong way. When a figure's direction changes, check every above, below, higher and next in the copy, in both languages. Failure prevented: text contradicting the diagram beside it.
+- **Wording about partners.** Write "already in place at ..." to credit existing work to its owners; describe the new work as "the next step", never as the partner's shortcoming. Failure prevented: offending the people the page is meant to win over.
+
+## 3. Visuals
+
+- **Images on a dark page must be bright.** A black page does not call for dark images. The first batch of images was itself about 90 percent black and was then layered behind text at 22 to 45 percent opacity, so nobody could see what it showed. The fix: a bright subject with its own black negative space, shown at 100 percent opacity in its own area, never under text. Failure prevented: expensive images that read as smudges.
+- **Check brightness numerically**, for example the share of pixels brighter than 40/255, not only by looking at thumbnails. Failure prevented: underexposure that thumbnails hide.
+- **Large serif headings with one accent-colour italic phrase**, and only one emphasised phrase per heading; in Chinese, no italics, colour only. Failure prevented: emphasis everywhere, which is emphasis nowhere; fake-italic CJK.
+- **Text inside figures is at least 12px**, measured by script at the smallest target window size, not by eye. SVG text quietly shrinks when the figure scales. Failure prevented: illegible labels at 1280 x 720.
+- **Animation areas fill their container.** Several modules' first versions used only about 40 percent of the available space, leaving photographs and curves too small to read. Ask for "container size, figure size" in every acceptance report. Failure prevented: tiny diagrams in large empty boxes.
+
+## 4. Animation
+
+- **Every animation answers "what is it explaining?"** The hero's ring of particles was first pure decoration and readers could not understand it; it became meaningful once four nodes (propose a hypothesis, experiment, verify, revise) were added and it circled the instrument in the photograph. Failure prevented: motion that confuses instead of explains.
+- **Tell state changes with colour.** The failure panel was changed from "grey line plus a red cross" to "green healthy loop that turns red the instant it fails", which reads at a glance. Normal, failure and flagged use fixed colours across the page. Failure prevented: changes the reader has to work out.
+- **Drive the parts of one object with one progress value.** If a line and the dot at its head each have their own timeline, the dot runs ahead and the line is drawn after it. Failure prevented: visibly broken sync.
+- **One step, one state.** Each step's picture is determined by the step number alone, so forwards, backwards, jumps and rapid repeated flicks never get stuck halfway. Failure prevented: half-finished states after fast navigation.
+- **Accept animation only in a visible browser.** When a window is hidden or covered, the browser gives it one or two frames per second and animations stall or stop midway. Static screenshots miss rhythm, sync and stuck transitions. Failure prevented: "verified" motion that was never actually seen.
+- **Reduced motion is a complete version**: a static presentation of each final state, not the animated version with the animations switched off and holes left behind. Failure prevented: empty diagrams for readers who reduce motion.
+
+## 5. Acceptance
+
+- **Test at least these window sizes**: 1280 x 720, 1440 x 900, 1536 x 864, 1920 x 1080, 2560 x 1440, plus a phone width. Only the first two were tested before launch; at 1920 wide the headline was found overlapping the photograph after going live, because the content column was centred while the photograph was pinned to the viewport's right edge. Failure prevented: layout collisions on large monitors.
+- **Look at both languages**: line counts and line breaks differ. Failure prevented: a heading that fits in one language and overflows in the other.
+- **Write an automatic check script**: nothing overflows a panel, photographs do not overlap text, text size never goes below the floor. When review finds a problem the script missed, add it to the script. Failure prevented: the same class of bug returning after every edit.
+- **Check the live address after launch**: the page, the other language, the PDF, fonts, images, sitemap, the 404 page's status code, plus title, description and canonical. Failure prevented: a site that works locally and breaks under the sub-path or the CDN.
+
+## 6. Publishing and SEO
+
+- **Use relative paths throughout**, so the site works under a sub-path (`<user>.github.io/<repository>/`). Failure prevented: broken assets on project sites.
+- **Before pushing, confirm who owns the repository now and how Pages deploys (branch or Actions)**, then write canonical, `og:url` and the sitemap. Failure prevented: rewriting every absolute URL after a transfer.
+- **Keep internal working files out of the public repository** (brief, reference screenshots, tool configuration) with `.gitignore`. Failure prevented: publishing private planning material.
+- **Search engines cannot read text drawn in SVG and canvas.** Put a text summary in the HTML for every animated panel; keep one `h1` and one `h2` per panel. Failure prevented: an unindexable page whose content lives only in drawings.
+- **In structured data, only the real authors are authors**; partner institutions are not publisher or funder. Failure prevented: false attribution in machine-readable metadata.
+- **Social share image: absolute URL, 1200 x 630.** Failure prevented: blank link previews.
+
+## 7. Working with several agents
+
+- **Write the brief and the interface contract first, then parallelise.** The brief held the content rules, the panel table, the copy budget, colour and font variables, every animation module's interface, plus a debug page that opens one module on its own. With these in place, nine animation modules could be built at the same time. Failure prevented: parallel work that does not fit together.
+- **One file, one owner.** Problems in shared styles (for example, a split-column height collapsing) are reported by whoever finds them and fixed by the skeleton's owner, not patched locally by each agent. Failure prevented: conflicting patches to the same bug.
+- **Reports carry measurements.** "Verified" is not enough; "container 536 x 592, ring 332px, smallest text 13px" is. Failure prevented: unverifiable claims of done.
+- **An owner's self-test does not replace the lead's review.** Several agents honestly reported "did not see real motion"; the lead checked those in a visible browser at the end. Failure prevented: shipping motion nobody watched.
+- **A shared browser causes interference**: agents closed or navigated each other's tabs. Give each agent its own tab, and run the final visual review alone, after all edits are finished. Failure prevented: false failures and lost checks.
+- **Forward every piece of user feedback verbatim to the owner**, with a testable acceptance criterion (for example "dot within 1.5px of the line end"). Failure prevented: feedback diluted in paraphrase and fixes that cannot be checked.
+
+## 8. Opening checklist for the next page
+
+Ask these in the first exchange:
+
+- Who the page is for, what they know and do not know, which devices they use.
+- Which document is the content source, and what must not appear.
+- Scrolling or paged; what happens on phones.
+- Two or three reference sites and what is liked about each.
+- Languages (one or two, which is the default).
+- Tone and mood (the source page: dark, premium, amber accent).
+- Public or not, indexed or not, which repository and domain it deploys to.
+- Whether animations are on or off by default when the system asks for reduced motion.
+- Where the page's single action button points (the source page: the proposal PDF).

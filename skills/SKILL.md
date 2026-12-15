@@ -27,7 +27,7 @@ Skills here follow the full research pipeline across twelve stages:
 | **Domain: Causality** | Causal DAGs, causal discovery, identifiability, counterfactuals, SCMs |
 | **Domain: Computer Vision** | General CV methods, benchmarking, representation learning |
 | **Writing** | Paper drafting, rebuttals, grant writing |
-| **Review & Dissemination** | Internal meta-review, revision lock, pre-submission checks, venue-specific review |
+| **Review & Dissemination** | Internal meta-review, revision lock, pre-submission checks, venue-specific review, project pages |
 | **Lab Operations** | EIDF GPU jobs, theme meetings |
 | **Community & Infrastructure** | Adding skills, maintaining the library |
 
@@ -43,7 +43,7 @@ Skills here follow the full research pipeline across twelve stages:
 | Domain: Causality | `causal-dag-builder`, `causal-discovery` |
 | Domain: Computer Vision | `pytorch-segmentation` |
 | Writing | `research-paper-writing`, `paper-skeleton-lock`, `paper-rebuttal-helper` |
-| Review & Dissemination | `internal-meta-review`, `revision-lock-tracker`, `pre-submission-review`, `venue-reviewer` |
+| Review & Dissemination | `internal-meta-review`, `revision-lock-tracker`, `pre-submission-review`, `venue-reviewer`, `project-page` |
 | Lab Operations | `eidf-job`, `theme-meeting-prep` |
 | Community & Infrastructure | `gitbook-maintenance`, `skill-writer` |
 

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" data-harness>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Viz harness</title>
+  <link rel="icon" href="data:,">
+  <!--
+    dev/harness.html?viz=<name>&lang=en|zh&mode=deck|flow&rm=0|1
+
+      viz    module name: loads js/viz/<name>.js and css/viz/<name>.css and
+             mounts it inside a live copy of the first panel in index.html
+             that holds [data-viz="<name>"] (same markup and CSS, heading
+             block included). The picker lists every module index.html mounts.
+      lang   starting language (the toolbar switches live through setLang)
+      mode   force deck or flow (default: decided by the viewport, as on the page)
+      rm     1 forces reduced motion, 0 forces full motion
+
+    Mini deck: wheel, arrow keys, PageUp/PageDown, Space and swipes step
+    through the viz's steps, using the real deck controller (js/deck.js).
+    window.deck and window.__harness are exposed for scripted checks.
+  -->
+  <script>
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search);
+      var lang = q.get('lang');
+      if (lang !== 'en' && lang !== 'zh') { try { lang = localStorage.getItem('lang'); } catch (e) {} }
+      d.classList.remove('no-js'); d.classList.add('js');
+      if (lang === 'zh') d.lang = 'zh-Hans';
+      var rm = q.get('rm');
+      var stored = null;
+      try { if (rm === '0') localStorage.removeItem('motion'); stored = localStorage.getItem('motion'); } catch (e) {}
+      if (rm === '1' || (rm !== '0' && stored === 'reduced')) d.classList.add('reduced-motion');
+      var mode = q.get('mode');
+      if (mode !== 'deck' && mode !== 'flow') mode = (innerWidth >= 768 && innerHeight >= 560) ? 'deck' : 'flow';
+      d.classList.add(mode === 'deck' ? 'is-deck' : 'is-flow');
+      var name = q.get('viz') || '';
+      window.__VIZ__ = /^[a-z0-9_-]+$/.test(name) ? name : '';
+      /* cache busted: always the latest stylesheet */
+      if (window.__VIZ__) document.write('<link rel="stylesheet" href="../css/viz/' + window.__VIZ__ + '.css?v=' + Date.now() + '">');
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <style>
+    .harness-bar {
+      position: fixed; z-index: 70; left: var(--space-200); bottom: var(--space-200);
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-75);
+      max-width: calc(100% - var(--space-400) - var(--space-900));
+      padding: var(--space-75) var(--space-100);
+      border: 1px solid var(--stroke-2); border-radius: var(--radius-xl);
+      background: var(--bg-veil); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      color: var(--text-muted);
+    }
+    .harness-bar select, .harness-bar button {
+      padding: var(--space-50) var(--space-100); border: 1px solid var(--stroke-2);
+      border-radius: var(--radius-full); background: var(--surface-2); color: var(--text);
+    }
+    .harness-bar button:hover { background: var(--surface-3); }
+    .harness-bar [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .harness-sep { width: 1px; height: var(--space-300); background: var(--stroke-2); }
+    .harness-count { color: var(--text); min-width: 5ch; text-align: center; }
+    .harness-state[data-state="ready"] { color: var(--ok); }
+    .harness-state[data-state="failed"] { color: var(--danger); }
+    .harness-state[data-state="loading"] { color: var(--flag); }
+    .harness-error { color: var(--danger); max-width: 520px; white-space: pre-wrap; }
+    .harness-spacer { height: 60vh; display: flex; align-items: center; color: var(--text-faint); }
+    .is-deck .harness-spacer { display: none; }
+    .harness-empty { padding: var(--space-900) var(--gutter); color: var(--text-muted); }
+  </style>
+  <script src="../vendor/gsap.min.js" defer></script>
+  <script src="../vendor/Observer.min.js" defer></script>
+</head>
+<body>
+  <div class="harness-bar caption-4 mono" role="toolbar" aria-label="Harness controls">
+    <label><span class="sr-only">Viz module</span>
+      <select data-h-viz><option value="">choose a viz</option></select>
+    </label>
+    <span class="harness-sep" aria-hidden="true"></span>
+    <button type="button" data-h-prev aria-label="Previous step">↑ prev</button>
+    <span class="harness-count" data-h-count aria-live="polite">–</span>
+    <button type="button" data-h-next aria-label="Next step">next ↓</button>
+    <button type="button" data-h-replay>replay enter</button>
+    <span class="harness-sep" aria-hidden="true"></span>
+    <button type="button" data-h-lang="en">EN</button>
+    <button type="button" data-h-lang="zh">中文</button>
+    <span class="harness-sep" aria-hidden="true"></span>
+    <button type="button" data-h-mode="deck">deck</button>
+    <button type="button" data-h-mode="flow">flow</button>
+    <button type="button" data-h-rm>reduced motion</button>
+    <span class="harness-sep" aria-hidden="true"></span>
+    <span class="harness-state" data-h-state data-state="idle">idle</span>
+    <span class="text-faint" data-h-size></span>
+    <span class="harness-error" data-h-error hidden></span>
+  </div>
+
+  <main class="deck" id="main" data-h-main>
+    <div class="harness-spacer container caption-4 mono upper">flow mode · spacer above</div>
+  </main>
+
+  <script type="module">
+    import { mountViz, isReducedMotion } from '../js/main.js';
+    import { createDeck, decideMode } from '../js/deck.js';
+    import { t, getLang, setLang, onLangChange, applyTranslations } from '../js/i18n.js';
+
+    const name = window.__VIZ__;
+    const html = document.documentElement;
+    const $ = (s) => document.querySelector(s);
+    const main = $('[data-h-main]');
+    const stateEl = $('[data-h-state]');
+    const errorEl = $('[data-h-error]');
+    const setState = (s) => { stateEl.dataset.state = s; stateEl.textContent = s; };
+    const showError = (msg) => { errorEl.hidden = false; errorEl.textContent = msg; };
+    const reloadWith = (key, value) => { const u = new URL(location.href); u.searchParams.set(key, value); location.href = u.toString(); };
+
+    // Read index.html once: it lists the modules and holds the real panels
+    let doc = null;
+    try {
+      const src = await (await fetch('../index.html', { cache: 'no-cache' })).text();
+      doc = new DOMParser().parseFromString(src, 'text/html');
+    } catch (err) { showError(`Could not read index.html: ${err.message}`); }
+
+    // Toolbar: viz picker (every module mounted in index.html), mode, reduced motion
+    const select = $('[data-h-viz]');
+    const names = doc ? [...new Set([...doc.querySelectorAll('[data-viz]')].map((el) => el.dataset.viz))] : [];
+    names.forEach((n) => { const o = document.createElement('option'); o.textContent = n; select.append(o); });
+    select.value = name;
+    select.addEventListener('change', () => reloadWith('viz', select.value));
+    const { mode, forced } = decideMode();
+    document.querySelectorAll('[data-h-mode]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.hMode === mode));
+      b.addEventListener('click', () => reloadWith('mode', b.dataset.hMode));
+    });
+    const rm = $('[data-h-rm]');
+    rm.setAttribute('aria-pressed', String(isReducedMotion()));
+    rm.addEventListener('click', () => reloadWith('rm', isReducedMotion() ? '0' : '1'));
+
+    // Toolbar: language, live
+    const langBtns = document.querySelectorAll('[data-h-lang]');
+    const syncLang = () => langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hLang === getLang())));
+    langBtns.forEach((b) => b.addEventListener('click', () => {
+      setLang(b.dataset.hLang);
+      const u = new URL(location.href); u.searchParams.set('lang', b.dataset.hLang); history.replaceState(null, '', u);
+    }));
+    onLangChange(syncLang);
+    syncLang();
+
+    // Toolbar: size readout (report "container W x H" in your checks)
+    const size = $('[data-h-size]');
+    const showSize = () => {
+      const media = main.querySelector('.viz:not(.viz--backdrop)') || main.querySelector('.viz');
+      const r = media ? media.getBoundingClientRect() : null;
+      size.textContent = `${innerWidth}×${innerHeight}` + (r ? ` · mount ${Math.round(r.width)}×${Math.round(r.height)}` : '');
+    };
+    window.addEventListener('resize', showSize);
+
+    // Build the panel: a live copy of the real one from index.html
+    let panel = null;
+    if (name && doc) {
+      const nav = doc.querySelector('.site-nav');
+      if (nav) document.body.prepend(document.adoptNode(nav));
+      const mountInIndex = doc.querySelector(`[data-viz="${name}"]`);
+      panel = mountInIndex ? document.adoptNode(mountInIndex.closest('[data-panel]')) : null;
+      if (!panel) showError(`No [data-viz="${name}"] mount found in index.html`);
+    }
+    if (panel) {
+      main.append(panel);
+      const below = document.createElement('div');
+      below.className = 'harness-spacer container caption-4 mono upper';
+      below.textContent = 'flow mode · spacer below';
+      main.append(below);
+    } else {
+      main.insertAdjacentHTML('beforeend', '<p class="harness-empty body-3">Choose a viz in the toolbar, or open dev/harness.html?viz=example-steps</p>');
+    }
+    document.querySelectorAll('[data-lang-toggle]').forEach((b) => b.addEventListener('click', () => setLang(getLang() === 'en' ? 'zh' : 'en')));
+    applyTranslations(document);
+
+    // Mini deck: the real controller with this single panel
+    const deck = createDeck({ root: main, mode, forcedMode: forced, reducedMotion: isReducedMotion(), t, syncHash: false, rail: null });
+    window.deck = deck;
+    const count = $('[data-h-count]');
+    const showCount = () => { const p = deck.panel; count.textContent = p ? `${deck.step + 1} / ${p.steps}` : '–'; showSize(); };
+    window.addEventListener('deck:change', showCount);
+    $('[data-h-prev]').addEventListener('click', () => deck.prev());
+    $('[data-h-next]').addEventListener('click', () => deck.next());
+    $('[data-h-replay]').addEventListener('click', () => deck.replay());
+    if (window.gsap) window.gsap.ticker.lagSmoothing(0);
+    if (panel) deck.start();
+
+    if (panel) {
+      const mount = panel.querySelector(`[data-viz="${name}"]`);
+      document.title = `Viz harness · ${name}`;
+      setState('loading');
+      const res = await mountViz(mount, {
+        mode,
+        // cache busted so the harness always runs the latest module file
+        moduleUrl: new URL(`../js/viz/${name}.js?v=${Date.now()}`, location.href).href,
+        onError: (n, err, phase) => showError(`${phase}: ${err && err.message ? err.message : err}`),
+      });
+      if (res) {
+        deck.register(panel, res.instance);
+        setState('ready');
+        window.__harness = { res, deck };
+      } else {
+        panel.classList.add('no-viz');
+        setState('failed');
+      }
+      showCount();
+    }
+    html.classList.add('booted');
+  </script>
+</body>
+</html>

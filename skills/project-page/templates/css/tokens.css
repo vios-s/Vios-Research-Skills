@@ -1,0 +1,356 @@
+/* =========================================================================
+   tokens.css
+   Design tokens and named text styles. Single source for every visual value.
+   Viz modules: use these custom properties, never hard code a colour that
+   has a token here.
+   ========================================================================= */
+
+/* ---------- Fonts (self hosted, variable) ---------- */
+@font-face {
+  font-family: "Geist";
+  src: url("../assets/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("../assets/fonts/Newsreader-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("../assets/fonts/Newsreader-Italic-Variable.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Chinese headings: Noto Serif SC 500, subset to the characters the page uses.
+   Rebuild with: python tools/build-cjk-subset.py */
+@font-face {
+  font-family: "Noto Serif SC Subset";
+  src: url("../assets/fonts/NotoSerifSC-500-subset.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../assets/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- Colour ----------
+     One accent. Three hues for parallel things (agents, groups, branches).
+     Four state colours with a FIXED meaning across the whole page:
+     normal, failure, flagged for review, corrected. Never reuse a state
+     colour for decoration, and always pair it with a label or a shape. */
+  --accent: #F5B860;
+  --hue-a: #F5B860;
+  --hue-b: #5FD4C2;
+  --hue-c: #A79CFF;
+  --ok: #8FE3A1;      /* normal, healthy, verified */
+  --danger: #FF6A55;  /* failure, refuted */
+  --flag: #F5B860;    /* flagged for review */
+  --fix: #5FD4C2;     /* corrected */
+
+  --bg: #000000;
+  --surface-1: #131209;
+  --surface-2: #181818;
+  --surface-3: #1F1F1F;
+  --stroke-1: #272727;
+  --stroke-2: #313131;
+
+  --text: #F4F2EC;
+  --text-muted: #9B9B9B;
+  --text-faint: #6B6B6B;
+
+  /* Derived (alpha versions of the tokens above, for overlays and states) */
+  --text-dim: rgb(244 242 236 / 0.3);      /* tagline reveal resting tone */
+  --accent-soft: rgb(245 184 96 / 0.14);   /* accent tint for chips, hovers */
+  --accent-line: rgb(245 184 96 / 0.4);    /* accent hairlines */
+  --bg-translucent: rgb(0 0 0 / 0.6);      /* floating nav */
+  --bg-veil: rgb(0 0 0 / 0.92);            /* mobile menu panel */
+  --focus-ring: var(--accent);
+
+  /* ---------- Font families ---------- */
+  --font-cjk: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC";
+  --font-sans: "Geist", var(--font-cjk), system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, var(--font-cjk), monospace;
+  --font-serif-cjk: "Noto Serif SC Subset", "Songti SC", "Source Han Serif SC", "STSong", "SimSun";
+  /* Display and headings (display-1, heading-1 to heading-4): Newsreader */
+  --font-display: "Newsreader", var(--font-serif-cjk), Georgia, serif;
+
+  /* ---------- Type scale (Tailwind) ---------- */
+  --text-xs: 0.75rem;    --leading-xs: 1rem;
+  --text-sm: 0.875rem;   --leading-sm: 1.25rem;
+  --text-base: 1rem;     --leading-base: 1.5rem;
+  --text-lg: 1.125rem;   --leading-lg: 1.75rem;
+  --text-xl: 1.25rem;    --leading-xl: 1.75rem;
+  --text-2xl: 1.5rem;    --leading-2xl: 2rem;
+  --text-3xl: 1.875rem;  --leading-3xl: 2.25rem;
+  --text-4xl: 2.25rem;   --leading-4xl: 2.5rem;
+  --text-5xl: 3rem;      --leading-5xl: 1;
+  --text-6xl: 3.75rem;   --leading-6xl: 1;
+  --text-7xl: 4.5rem;    --leading-7xl: 1;
+  --text-8xl: 6rem;      --leading-8xl: 1;
+  --text-9xl: 8rem;      --leading-9xl: 1;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Tracking used inside the values each step provides */
+  --tracking-display: -0.025em;  /* Newsreader display */
+  --tracking-heading: -0.015em;  /* Newsreader headings */
+  --tracking-title: -0.01em;
+  --tracking-mono: 0.06em;
+
+  /* ---------- Spacing (landing-page-design B2, nothing else) ---------- */
+  --space-0: 0;
+  --space-25: 2px;
+  --space-50: 4px;
+  --space-75: 8px;
+  --space-100: 12px;
+  --space-200: 16px;
+  --space-300: 24px;
+  --space-400: 32px;
+  --space-500: 40px;
+  --space-600: 48px;
+  --space-700: 64px;
+  --space-800: 80px;
+  --space-900: 96px;
+
+  /* ---------- Radius (Tailwind) ---------- */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-full: 9999px;
+
+  /* ---------- Motion ---------- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 300ms;      /* colour and opacity on hover */
+  --dur-base: 500ms;      /* layout and position */
+  --dur-reveal: 700ms;    /* scroll reveals */
+  --reveal-distance: var(--space-400);
+  --stagger: 60ms;
+
+  /* ---------- Layout ---------- */
+  --container: 1200px;        /* content width */
+  --container-wide: 1360px;   /* diagrams that need more room */
+  --measure: 680px;           /* body copy and sub headings */
+  --measure-heading: 880px;   /* section headings */
+  --measure-hero: 960px;      /* hero heading (project choice) */
+  --gutter: var(--space-300); /* page side padding, grows with viewport */
+  --section-pad: var(--space-700);
+  --nav-clearance: var(--space-900); /* keep sticky stage content below the floating nav */
+
+  /* ---------- Z layers ---------- */
+  --z-base: 0;
+  --z-raised: 2;
+  --z-menu: 40;  /* below the nav so the toggle stays on top of the open panel */
+  --z-nav: 50;
+  --z-skip: 100;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: var(--space-500);
+    --section-pad: var(--space-900);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: var(--space-700);
+  }
+}
+
+/* Large screens (1920 and up): the content column widens so split panels and
+   diagrams grow with the screen instead of sitting in a narrow strip */
+@media (min-width: 1800px) {
+  :root {
+    --container: 1360px;
+    --container-wide: 1520px;
+  }
+}
+/* Very large screens (2560 × 1440 and similar): everything set in rem steps
+   up by a quarter, and the columns widen to match, so the deck reads at the
+   same proportions as on a 1920 × 1080 screen */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  html { font-size: 125%; }
+  :root {
+    --container: 1700px;
+    --container-wide: 1900px;
+    --measure: 850px;
+    --measure-heading: 1100px;
+    --measure-hero: 1200px;
+  }
+}
+
+/* =========================================================================
+   Named text styles (landing-page-design B1). Use these classes, never loose sizes.
+   ========================================================================= */
+
+.display-1,
+.heading-1, .heading-2, .heading-3, .heading-4, .heading-5, .heading-6 {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
+  text-wrap: balance;
+}
+/* Editorial serif for display and the four largest headings (references/visual-system.md) */
+.display-1, .heading-1, .heading-2, .heading-3, .heading-4 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-optical-sizing: auto;
+}
+.heading-3, .heading-4 { font-weight: var(--weight-medium); }
+
+/* One accent phrase per heading: Newsreader italic in the accent colour */
+em.accent {
+  font-style: italic;
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent); /* survives background-clip text */
+}
+
+/* Display 1: project addition, text-7xl at >= 1280px, steps down below */
+.display-1 { font-size: var(--text-7xl); line-height: var(--leading-7xl); letter-spacing: var(--tracking-display); }
+.heading-1 { font-size: var(--text-6xl); line-height: var(--leading-6xl); letter-spacing: var(--tracking-display); }
+.heading-2 { font-size: var(--text-5xl); line-height: var(--leading-5xl); letter-spacing: var(--tracking-heading); }
+.heading-3 { font-size: var(--text-4xl); line-height: var(--leading-4xl); letter-spacing: var(--tracking-heading); }
+.heading-4 { font-size: var(--text-3xl); line-height: var(--leading-3xl); letter-spacing: var(--tracking-heading); }
+/* Serif display lines with descenders need a hair more than 1 */
+.display-1, .heading-1, .heading-2 { line-height: 1.05; }
+.heading-5 { font-size: var(--text-2xl); line-height: var(--leading-2xl); letter-spacing: var(--tracking-title); }
+.heading-6 { font-size: var(--text-xl);  line-height: var(--leading-xl);  letter-spacing: var(--tracking-title); }
+
+.title-1 { font-size: var(--text-xl);   line-height: var(--leading-xl);   font-weight: var(--weight-medium); letter-spacing: var(--tracking-title); }
+.title-2 { font-size: var(--text-lg);   line-height: var(--leading-lg);   font-weight: var(--weight-medium); letter-spacing: var(--tracking-title); }
+.title-3 { font-size: var(--text-base); line-height: var(--leading-base); font-weight: var(--weight-medium); }
+.title-4 { font-size: var(--text-sm);   line-height: var(--leading-sm);   font-weight: var(--weight-medium); }
+.title-5 { font-size: var(--text-xs);   line-height: var(--leading-xs);   font-weight: var(--weight-medium); }
+
+.body-1 { font-size: var(--text-base); line-height: var(--leading-base); font-weight: var(--weight-semibold); }
+.body-2 { font-size: var(--text-base); line-height: var(--leading-base); font-weight: var(--weight-medium); }
+.body-3 { font-size: var(--text-base); line-height: var(--leading-base); font-weight: var(--weight-regular); }
+.body-4 { font-size: var(--text-sm);   line-height: var(--leading-sm);   font-weight: var(--weight-semibold); }
+.body-5 { font-size: var(--text-sm);   line-height: var(--leading-sm);   font-weight: var(--weight-medium); }
+.body-6 { font-size: var(--text-sm);   line-height: var(--leading-sm);   font-weight: var(--weight-regular); }
+/* Body 7: project addition for ledes, built from text-lg (18 / 28, regular) */
+.body-7 { font-size: var(--text-lg);   line-height: var(--leading-lg);   font-weight: var(--weight-regular); }
+
+.body-1, .body-2, .body-3, .body-4, .body-5, .body-6, .body-7 { text-wrap: pretty; }
+
+.button-lg  { font-size: var(--text-lg);   line-height: var(--leading-lg);   font-weight: var(--weight-semibold); }
+.button-md  { font-size: var(--text-base); line-height: var(--leading-base); font-weight: var(--weight-semibold); }
+.button-sm  { font-size: var(--text-sm);   line-height: var(--leading-sm);   font-weight: var(--weight-semibold); }
+.button-xsm { font-size: var(--text-xs);   line-height: var(--leading-xs);   font-weight: var(--weight-semibold); }
+
+.caption-1 { font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: var(--weight-medium); }
+.caption-2 { font-size: var(--text-sm); line-height: var(--leading-sm); font-weight: var(--weight-regular); }
+.caption-3 { font-size: var(--text-xs); line-height: var(--leading-xs); font-weight: var(--weight-semibold); }
+.caption-4 { font-size: var(--text-xs); line-height: var(--leading-xs); font-weight: var(--weight-medium); }
+.caption-5 { font-size: var(--text-xs); line-height: var(--leading-xs); font-weight: var(--weight-regular); }
+
+.caption-1, .caption-2, .caption-3, .caption-4, .caption-5 { text-wrap: pretty; }
+
+/* Modifier: Geist Mono for eyebrows, labels, data and diagram annotations.
+   Combine with any caption or title style: class="caption-4 mono" */
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  font-feature-settings: "zero" 0, "ss01" 0;
+}
+.mono.upper { text-transform: uppercase; }
+
+/* Colour helpers */
+.text      { color: var(--text); }
+.text-muted { color: var(--text-muted); }
+.text-faint { color: var(--text-faint); }
+.text-accent { color: var(--accent); }
+
+/* ---------- Responsive stepping (narrow screens use the next step down) ---------- */
+@media (max-width: 1279.98px) {
+  .display-1 { font-size: var(--text-6xl); line-height: var(--leading-6xl); }
+}
+/* Short screens (deck panels must fit 1280 × 720): one step down */
+@media (max-height: 820px) {
+  .display-1 { font-size: var(--text-6xl); line-height: var(--leading-6xl); }
+  .heading-2 { font-size: var(--text-4xl); line-height: var(--leading-4xl); }
+  .heading-3 { font-size: var(--text-3xl); line-height: var(--leading-3xl); }
+}
+@media (max-width: 1023.98px) {
+  .display-1 { font-size: var(--text-5xl); line-height: var(--leading-5xl); letter-spacing: var(--tracking-heading); }
+  .heading-1 { font-size: var(--text-5xl); line-height: var(--leading-5xl); letter-spacing: var(--tracking-heading); }
+  .heading-2 { font-size: var(--text-4xl); line-height: var(--leading-4xl); }
+}
+@media (max-width: 767.98px) {
+  .heading-3 { font-size: var(--text-3xl); line-height: var(--leading-3xl); }
+}
+@media (max-width: 639.98px) {
+  .display-1 { font-size: var(--text-4xl); line-height: var(--leading-4xl); }
+  .heading-1 { font-size: var(--text-4xl); line-height: var(--leading-4xl); }
+  .heading-2 { font-size: var(--text-3xl); line-height: var(--leading-3xl); }
+  .heading-4 { font-size: var(--text-2xl); line-height: var(--leading-2xl); }
+}
+
+/* ---------- Chinese ----------
+   Headings use Noto Serif SC 500 (subset), one type step smaller than the
+   English equivalent, line height 1.25, no tracking, careful line breaking.
+   Accent phrases are colour only: Chinese is never italicised. */
+:lang(zh) .display-1, :lang(zh) .heading-1, :lang(zh) .heading-2,
+:lang(zh) .heading-3, :lang(zh) .heading-4 {
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+  line-height: 1.25;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: break-word;
+  text-autospace: normal;
+}
+:lang(zh) .heading-5, :lang(zh) .heading-6, :lang(zh) .title-1, :lang(zh) .title-2 { letter-spacing: 0; }
+:lang(zh) em.accent { font-style: normal; }
+:lang(zh) .mono { letter-spacing: 0.02em; }
+:lang(zh) p, :lang(zh) li, :lang(zh) dd { line-break: strict; text-autospace: normal; }
+
+:lang(zh) .display-1 { font-size: var(--text-6xl); }
+:lang(zh) .heading-1 { font-size: var(--text-5xl); }
+:lang(zh) .heading-2 { font-size: var(--text-4xl); }
+:lang(zh) .heading-3 { font-size: var(--text-3xl); }
+:lang(zh) .heading-4 { font-size: var(--text-2xl); }
+@media (max-width: 1279.98px) {
+  :lang(zh) .display-1 { font-size: var(--text-5xl); }
+}
+@media (max-height: 820px) {
+  :lang(zh) .display-1 { font-size: var(--text-5xl); }
+  :lang(zh) .heading-2 { font-size: var(--text-3xl); }
+  :lang(zh) .heading-3 { font-size: var(--text-2xl); }
+}
+@media (max-width: 1023.98px) {
+  :lang(zh) .display-1 { font-size: var(--text-4xl); }
+  :lang(zh) .heading-1 { font-size: var(--text-4xl); }
+  :lang(zh) .heading-2 { font-size: var(--text-3xl); }
+}
+@media (max-width: 767.98px) {
+  :lang(zh) .heading-3 { font-size: var(--text-2xl); }
+}
+@media (max-width: 639.98px) {
+  :lang(zh) .display-1 { font-size: var(--text-3xl); }
+  :lang(zh) .heading-1 { font-size: var(--text-3xl); }
+  :lang(zh) .heading-2 { font-size: var(--text-2xl); }
+  :lang(zh) .heading-4 { font-size: var(--text-xl); }
+}

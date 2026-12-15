@@ -45,6 +45,7 @@
 
 * [Internal Meta Review](internal-meta-review/SKILL.md)
 * [Pre Submission Review](pre-submission-review/SKILL.md)
+* [Project Page](project-page/SKILL.md)
 * [Revision Lock Tracker](revision-lock-tracker/SKILL.md)
 * [Venue Reviewer](venue-reviewer/SKILL.md)
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <!-- Stand-in for a photograph. Replace each use with a real image (webp,
+       see references/image-generation.md). Bright subject, dark negative
+       space: the same exposure rule the real image must follow. -->
+  <defs>
+    <radialGradient id="glow" cx="62%" cy="55%" r="45%">
+      <stop offset="0" stop-color="#F5B860" stop-opacity="0.9"/>
+      <stop offset="0.45" stop-color="#F5B860" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#000"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+  <g fill="none" stroke="#F4F2EC" stroke-opacity="0.55">
+    <circle cx="990" cy="495" r="120"/>
+    <circle cx="990" cy="495" r="210" stroke-opacity="0.3"/>
+    <circle cx="990" cy="495" r="300" stroke-opacity="0.15"/>
+  </g>
+  <circle cx="990" cy="285" r="10" fill="#F4F2EC"/>
+</svg>

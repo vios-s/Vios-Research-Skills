@@ -1,0 +1,50 @@
+# Deploys the site to GitHub Pages with GitHub Actions.
+# One-time setup: repository Settings > Pages > Source: "GitHub Actions".
+# Only the files listed under "Assemble site" are published: dev/, tools/,
+# docs/ and this workflow never reach the public site.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check that dependencies were fetched and committed
+        run: |
+          for f in vendor/gsap.min.js vendor/Observer.min.js assets/fonts/Geist-Variable.woff2 assets/fonts/Newsreader-Variable.woff2; do
+            test -s "$f" || { echo "missing $f: run python tools/fetch-deps.py and commit the result"; exit 1; }
+          done
+          if grep -rl '{{[A-Z_0-9]*}}' index.html 404.html sitemap.xml js/strings; then
+            echo "unreplaced {{PLACEHOLDER}} values in the files above"; exit 1
+          fi
+      - name: Assemble site
+        run: |
+          mkdir _site
+          cp -r index.html 404.html sitemap.xml .nojekyll assets css js vendor _site/
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

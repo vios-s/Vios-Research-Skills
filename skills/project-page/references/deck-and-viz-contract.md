@@ -1,0 +1,103 @@
+# Deck and viz module contract
+
+The scaffold implements all of this in `templates/js/deck.js`, `templates/js/main.js` and `templates/dev/harness.html`. Read this file before writing a diagram module or changing the deck.
+
+## Interaction model: a paged deck
+
+- The page is a vertical deck of full-viewport **panels** (`100dvh`). On desktop there is no free scrolling.
+- **One gesture = one step.** One wheel flick, `ArrowDown`, `PageDown`, `Space` or upward swipe advances one step. A panel may have several steps; after its last step the next gesture turns to the next panel. Going back reverses: previous step, then the previous panel, arriving on its last step. `Home` and `End` jump to the ends.
+- **Trackpad inertia never skips two steps.** The controller groups wheel events into gestures (a 220ms pause ends a gesture; a clearly stronger new push starts a new one) and holds a lock while a step (650ms) or panel transition (900ms) plays.
+- **Panel transition** is owned by the deck: the outgoing panel lifts and fades, the incoming one rises into place (about 0.9s on the project curve). Under reduced motion: a 300ms crossfade.
+- **Entry stagger**: elements marked `data-enter` rise 32px and fade in, 70ms apart, when their panel becomes active.
+- **Inactive panels are `inert` and `aria-hidden`**; keyboard, nav and rail moves send focus to the new panel's `[data-panel-title]`.
+- **Hash deep links**: `#<panel id>` opens that panel settled (no entrance tween to depend on); the hash follows the reader through `history.replaceState`.
+- **Progress rail** on the right edge: one tick per panel, hover label with the panel name, click to jump; bottom right shows the current panel name and `2 / 6` for multi-step panels.
+- **`data-step` and `data-step-last`** are set on the active panel element, so CSS can react to steps. The scaffold's `[data-show-on-last]` reveals principle chips on the last step of a diagram.
+- **Flow fallback** below 768px wide or 560px tall, when JavaScript is off, or when `main.js` fails to boot within 3s: an ordinary scrolling document, panels at natural height, every diagram in its final state with all captions listed. A resize that crosses the threshold reloads once into the right mode. `?mode=deck|flow` forces a mode for testing.
+- **Late frames**: `gsap.ticker.lagSmoothing(0)` is set at boot, so a throttled window catches up to real time instead of leaving a transition half done; on `visibilitychange` back to visible, in-flight panel transitions are settled to their end.
+
+Public API, for scripted checks: `window.deck.next()`, `.prev()`, `.goTo(idOrIndex, step?, { immediate })`, `.index`, `.step`, `.panel`, `.mode`, `.replay()`. Every move emits `deck:change` on `window` with `{ panel, index, step, steps, direction }`.
+
+### Panel markup
+
+```html
+<section id="idea" class="panel panel--split" data-panel data-nav-group="idea"
+         data-name-key="panel.idea" aria-labelledby="idea-title">
+  <div class="panel__inner container">
+    <div class="panel__text">
+      <h2 id="idea-title" class="panel-title heading-3" data-enter data-panel-title
+          data-i18n-html="idea.heading">...</h2>
+      <p class="body-7 text-muted" data-enter data-i18n="idea.body">...</p>
+      <p class="sr-only" data-i18n="idea.summary">Text summary of the diagram.</p>
+    </div>
+    <div class="panel__media"><div class="viz" data-viz="my-module"></div></div>
+  </div>
+</section>
+```
+
+One `h1` on the page (the hero), one `h2` with `data-panel-title` per panel. Every visible string has a key in both `js/strings/en.js` and `zh.js` and the English text repeated in the HTML for crawlers.
+
+## The viz module contract
+
+Mount point: `<div class="viz" data-viz="<name>"></div>` inside its panel. The loader finds every `[data-viz]`, imports `js/viz/<name>.js`, calls `init`, and registers the returned object with the deck. If the import or `init` fails, the mount stays empty, the panel gets `.no-viz` and collapses to its text column, and the deck treats it as a one-step panel.
+
+```js
+// js/viz/<name>.js
+const STRINGS = { en: { /* every visible string */ }, zh: { /* same keys */ } };
+
+export default {
+  init(root, ctx) {
+    // ctx.gsap               GSAP instance (window.gsap)
+    // ctx.lang               'en' | 'zh'
+    // ctx.mode               'deck' | 'flow'
+    // ctx.reducedMotion      boolean
+    // ctx.onLangChange(fn)   subscribe; fn(lang)
+    // Build DOM / SVG / canvas inside root only. root is sized by the panel
+    // layout: fill it (width and height 100%); never use viewport units.
+    return {
+      steps: 3,                                   // reader steps, >= 1, equal to the brief's panel map
+      enter({ direction, step, immediate }) {},   // panel became active. direction 1: from above,
+                                                  // step 0, play the intro. direction -1: from below,
+                                                  // step = steps - 1, show it settled at once.
+      goToStep(i, { direction, immediate }) {},   // move within the panel; any i may be requested
+      leave({ direction }) {},                    // stop loops, pause canvases, settle tweens
+      setLang(lang) {},                           // re-render text in place, keep the step
+      destroy() {},
+    };
+  },
+};
+```
+
+In flow mode `enter` is called once, when the panel scrolls into view, with the last step; `goToStep` is never called.
+
+## Authoring rules
+
+1. **Own only your files**: `js/viz/<name>.js` and `css/viz/<name>.css`. Namespace every rule under `.viz[data-viz="<name>"]`. Use tokens; never hard-code a colour that has a token.
+2. **State is a function of the step.** Write one `render(step, { animate })`: each step is a complete, composed state reachable from any other step. Moving by one plays an authored transition (0.6 to 1.2s); jumps and `immediate: true` set the state at once. Kill running timelines first. Cumulative stories keep earlier layers visible.
+3. **One progress value per object.** Parts of one object (a line and the dot at its head, a bar and its label) are positioned from the same tweened value inside one `apply()` function, never by separate tweens. Separate timelines drift: the dot runs ahead and the line follows.
+4. **Captions are HTML**, rendered by the module for the active step: step indicator `2 / 6` in mono, a title, one or two sentences, using `.viz-caption`, `.viz-caption__step`, `.viz-caption__title`, `.viz-caption__text`. Never bake text into canvas.
+5. **Flow mode**: render the final state and list every step's caption in order (`.viz-steps`); no horizontal overflow at 390px.
+6. **Reduced motion**: settled states with an opacity crossfade only; no travel, no idle loops.
+7. **Idle life**: after a step settles, a restrained loop may keep the scene alive (a slow pulse, packets along an edge). Start loops in `enter`, stop them in `leave`. Canvas work caps device pixel ratio at 2.
+8. **Performance**: animate `transform`, `opacity` and SVG stroke properties; prefer SVG with a `viewBox` for diagrams, HTML for long labels, canvas only for particle fields.
+9. **Text in diagrams** is real text (SVG `<text>` or HTML), at least 12px rendered at 1280x720 and at 390px in flow mode, and fits in both languages (design for the longer English labels). With SVG, compute the rendered scale and set label size from it.
+10. **Accessibility**: the mount has an `aria-label` summary or a visually hidden summary in the panel; decorative canvases are `aria-hidden`.
+11. **Example data** carries an "Illustration" tag (`.tag.tag--illustration`); no invented result numbers.
+12. **Fill the mount.** Measure the root with `getBoundingClientRect` or a `ResizeObserver`; report "container W x H, figure W x H".
+
+`templates/js/viz/example-steps.js` follows every rule and is the starting point for a new module.
+
+## The harness
+
+`dev/harness.html?viz=<name>&lang=en|zh&mode=deck|flow&rm=0|1` mounts one module inside a live copy of its real panel from `index.html` (same markup and CSS, heading included) with the real deck controller and a toolbar: module picker, previous and next step, step counter, replay entrance, language, mode, reduced motion, load state, viewport and mount size. Module and stylesheet are cache-busted, so the harness always runs the latest code.
+
+Use it for every module, at every viewport in the QA matrix, in both languages, in flow mode at 390x844 and with `rm=1`, before looking at the module in the full page (`index.html#<panel id>`).
+
+## Adding a panel or a module
+
+1. Add the panel to the brief's panel map first (id, layout, module, steps).
+2. Copy the closest panel in `index.html`; give it a unique `id`, `data-name-key`, `aria-labelledby`, `data-nav-group`.
+3. Add every key to both string files.
+4. For a module: copy `js/viz/example-steps.js` and `css/viz/example-steps.css` to the new name, add `<link rel="stylesheet" href="css/viz/<name>.css">` to the head, and the mount to the panel.
+5. Open the harness, then the page, then run `dev/audit.js`.
+6. Rebuild the CJK subset if Chinese copy changed.

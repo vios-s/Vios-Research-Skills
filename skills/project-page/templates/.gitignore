@@ -1,0 +1,14 @@
+# Internal working files: brief, source document notes, reference screenshots
+# (keep them in the working copy, never in a public repository)
+docs/
+
+# Local tool configuration
+.claude/
+
+# Download and build cache (source font for the CJK subset script)
+tools/.cache/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
