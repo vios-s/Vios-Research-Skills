@@ -70,7 +70,7 @@ If a fix is needed, prefer moving the image below the headline and cropping its 
 - [ ] One wheel flick moves exactly one step, including fast trackpad flicks with inertia.
 - [ ] Keys: `ArrowDown/Up`, `PageDown/Up`, `Space`, `Shift+Space`, `Home`, `End`.
 - [ ] Touch swipe on a touch device or emulation: one swipe moves exactly one step.
-- [ ] Tap test on a real tablet in deck mode: a tap on a nav link, the language toggle and the motion toggle fires once (the touch Observer needs `allowClicks: true`; synthetic events on a desktop only approximate this).
+- [ ] Tap test on a real tablet in deck mode: a tap on a nav link, the language toggle and the motion toggle fires once (the touch Observer needs `allowClicks: true`; synthetic events on a desktop only approximate this). Tap the language toggle once: it must switch once and stay switched, not switch and switch back (the duplicate-click guard in `js/deck.js`).
 - [ ] Leave a panel and come back by step, by `immediate` jump and by hash link: anything measured and stored inline (the hero's `--hero-h1-bottom`, the photo box top) is unchanged. Transitions clear only the properties they set, never `clearProps: 'all'`.
 - [ ] Every multi-step panel: forwards through every step, backwards through every step, jump to it from the rail and the nav, rapid flicks in both directions. No stuck or half-finished state.
 - [ ] Hash deep links: `index.html#<id>` opens that panel settled; the hash follows the reader. Deep links and `immediate` jumps must not depend on a tween finishing: load a deep link in a background tab, then switch to it, and it must already be settled.

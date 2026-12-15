@@ -294,6 +294,18 @@ export function createDeck({
   /* ------------------------------ input ------------------------------ */
   let wheelObs = null;
   let touchObs = null;
+  // A synthetic click (Observer's allowClicks re-dispatch) on the target of a
+  // native click from the last 1.5 s, or on an ancestor or descendant of it,
+  // is a duplicate of that tap. Native clicks, and synthetic ones with no
+  // recent native click, pass.
+  const CLICK_DEDUPE_MS = 1500;
+  let lastNative = { t: -Infinity, el: null };
+  function dropDuplicateClick(e, now = performance.now()) {
+    const el = e.target;
+    if (e.isTrusted) { lastNative = { t: now, el }; return false; }
+    const near = lastNative.el && el && (lastNative.el === el || lastNative.el.contains?.(el) || el.contains?.(lastNative.el));
+    return Boolean(near && now - lastNative.t < CLICK_DEDUPE_MS);
+  }
   function bindInput() {
     const Observer = window.Observer;
     let lastWheelT = 0;
@@ -330,14 +342,19 @@ export function createDeck({
         type: 'touch',
         tolerance: 24,
         preventDefault: true,
-        // preventDefault on touchmove can swallow the click of a tap that
-        // moved a little; allowClicks re-dispatches it on release when no
-        // native click arrived (and does nothing when one did)
+        // preventDefault on touchmove can swallow the click of a tap with a
+        // little finger movement; Observer then re-dispatches it on release
+        // when no native click arrived within 300 ms. That check is real
+        // time, so a native click whose handler runs long (a language switch
+        // that re-renders every module can take half a second) would get a
+        // second, synthetic click that toggles straight back:
+        // dropDuplicateClick below removes it.
         allowClicks: true,
         onPress: () => { swiped = false; },
         onUp: () => { if (!swiped) { swiped = true; next('touch'); } },   // finger moved up: forward
         onDown: () => { if (!swiped) { swiped = true; prev('touch'); } }, // finger moved down: back
       });
+      window.addEventListener('click', (e) => { if (dropDuplicateClick(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     } else {
       window.addEventListener('wheel', (e) => { e.preventDefault(); onWheel(e.deltaY); }, { passive: false });
     }
@@ -473,6 +490,7 @@ export function createDeck({
     indexOf,
     refreshLabels,
     settleTransitions,
+    dropDuplicateClick, // exposed for scripted checks of the duplicate-click guard
     pause() { paused = true; wheelObs?.disable(); touchObs?.disable(); },
     resume() { paused = false; wheelObs?.enable(); touchObs?.enable(); },
     start,
