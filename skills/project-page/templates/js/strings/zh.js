@@ -24,7 +24,6 @@ export default {
   'nav.langLabel': '语言：简体中文。切换为英文',
 
   'motion.reduce': '减少动效',
-  'motion.play': '播放动画',
   'theme.light': '浅色主题',
 
   'rail.label': '页面导航',

@@ -65,7 +65,7 @@ Text drawn in SVG or canvas is not indexed reliably. For every diagram panel:
 
 ## 8. Deploy on GitHub Pages with Actions
 
-The scaffold's `.github/workflows/pages.yml` checks that dependencies were fetched and that no `{{PLACEHOLDER}}` is left, copies only the public files (`index.html`, `.nojekyll`, `assets`, `css`, `js`, `vendor`, plus `404.html`, `sitemap.xml` and `robots.txt` when they exist) into `_site`, and deploys it. The three optional files are checked and copied only if present, so a noindex page that deletes `sitemap.xml` still deploys. `dev/`, `tools/`, `docs/` never reach the public site.
+The scaffold's `.github/workflows/pages.yml` checks that dependencies were fetched and that no `{{PLACEHOLDER}}` is left, copies only the public files (`index.html`, `.nojekyll`, `assets`, `css`, `js`, `vendor`, plus `404.html`, `sitemap.xml` and `robots.txt` when they exist) into `_site`, and deploys it. The three optional files are checked and copied only if present, so a noindex page that deletes `sitemap.xml` still deploys. The workflow also fails while the scaffold's stand-in content is live: placeholder photographs in `index.html`, placeholder alt text or sample references in `js/strings/`, or an `og:image` file that is missing or empty. `dev/`, `tools/`, `docs/` never reach the public site.
 
 First deploy:
 

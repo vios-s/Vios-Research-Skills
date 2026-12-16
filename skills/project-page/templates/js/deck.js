@@ -23,6 +23,46 @@ const WHEEL_QUIET_MS = 220; // a pause this long ends a wheel gesture
 const WHEEL_MIN = 4;       // ignore tiny deltas
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// Tap guard for Observer's allowClicks. It removes exactly one event: the
+// delayed, synthetic re-dispatch of a touch tap that already produced a
+// native click. Observer re-dispatches a tap's click on release unless a
+// native click arrived within 300 ms of real time; a native click whose
+// handler runs longer (a language switch that re-renders every module can
+// take half a second) then gets a second, synthetic click that toggles
+// straight back. The guard is:
+//   armed     by a trusted click that follows a touch press (never by a mouse
+//             or keyboard activation), on that click's target
+//   dropping  the next untrusted click on that target (or an ancestor or
+//             descendant) that is not dispatched inside the trusted click's
+//             own dispatch (a handler calling child.click() passes), once
+//   disarmed  by the next press of any kind, by any key, and after one drop
+// No time window: a later tap is a new press and disarms it.
+// [guard:start]
+function createTapGuard() {
+  let touchPressed = false; // the last press was a touch, not yet followed by a click
+  let armedOn = null;       // target of the trusted click of that touch press
+  let trusted = null;       // the last trusted click event; eventPhase 0 once its dispatch is over
+  const near = (a, b) => a === b || !!(a && a.contains && a.contains(b)) || !!(b && b.contains && b.contains(a));
+  return {
+    press(pointerType) { touchPressed = pointerType === 'touch'; armedOn = null; },
+    key() { touchPressed = false; armedOn = null; },
+    // Capture phase on window. Returns true when the click must be dropped.
+    clickStart(e) {
+      if (e.isTrusted) {
+        armedOn = touchPressed ? e.target : null;
+        touchPressed = false;
+        trusted = e;
+        return false;
+      }
+      const nested = !!(trusted && trusted.eventPhase !== 0); // dispatched from inside its handler
+      if (nested || !armedOn || !near(armedOn, e.target)) return false;
+      armedOn = null;
+      return true;
+    },
+  };
+}
+// [guard:end]
 const safe = (fn, label) => { try { return fn(); } catch (err) { console.debug(`[deck] ${label} threw`, err); return undefined; } };
 
 export function decideMode() {
@@ -294,17 +334,14 @@ export function createDeck({
   /* ------------------------------ input ------------------------------ */
   let wheelObs = null;
   let touchObs = null;
-  // A synthetic click (Observer's allowClicks re-dispatch) on the target of a
-  // native click from the last 1.5 s, or on an ancestor or descendant of it,
-  // is a duplicate of that tap. Native clicks, and synthetic ones with no
-  // recent native click, pass.
-  const CLICK_DEDUPE_MS = 1500;
-  let lastNative = { t: -Infinity, el: null };
-  function dropDuplicateClick(e, now = performance.now()) {
-    const el = e.target;
-    if (e.isTrusted) { lastNative = { t: now, el }; return false; }
-    const near = lastNative.el && el && (lastNative.el === el || lastNative.el.contains?.(el) || el.contains?.(lastNative.el));
-    return Boolean(near && now - lastNative.t < CLICK_DEDUPE_MS);
+  const tapGuard = createTapGuard();
+  function bindTapGuard() {
+    window.addEventListener('pointerdown', (e) => tapGuard.press(e.pointerType), true);
+    window.addEventListener('touchstart', () => tapGuard.press('touch'), { capture: true, passive: true });
+    window.addEventListener('keydown', () => tapGuard.key(), true);
+    window.addEventListener('click', (e) => {
+      if (tapGuard.clickStart(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
   }
   function bindInput() {
     const Observer = window.Observer;
@@ -344,17 +381,15 @@ export function createDeck({
         preventDefault: true,
         // preventDefault on touchmove can swallow the click of a tap with a
         // little finger movement; Observer then re-dispatches it on release
-        // when no native click arrived within 300 ms. That check is real
-        // time, so a native click whose handler runs long (a language switch
-        // that re-renders every module can take half a second) would get a
-        // second, synthetic click that toggles straight back:
-        // dropDuplicateClick below removes it.
+        // when no native click arrived within 300 ms of real time. A native
+        // click whose handler runs longer would get a second, synthetic
+        // click: the tap guard (createTapGuard above) drops that one event.
         allowClicks: true,
         onPress: () => { swiped = false; },
         onUp: () => { if (!swiped) { swiped = true; next('touch'); } },   // finger moved up: forward
         onDown: () => { if (!swiped) { swiped = true; prev('touch'); } }, // finger moved down: back
       });
-      window.addEventListener('click', (e) => { if (dropDuplicateClick(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+      bindTapGuard();
     } else {
       window.addEventListener('wheel', (e) => { e.preventDefault(); onWheel(e.deltaY); }, { passive: false });
     }
@@ -490,7 +525,7 @@ export function createDeck({
     indexOf,
     refreshLabels,
     settleTransitions,
-    dropDuplicateClick, // exposed for scripted checks of the duplicate-click guard
+    tapGuard, // exposed for scripted checks (dev): press(), key(), clickStart(e)
     pause() { paused = true; wheelObs?.disable(); touchObs?.disable(); },
     resume() { paused = false; wheelObs?.enable(); touchObs?.enable(); },
     start,

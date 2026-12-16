@@ -25,7 +25,6 @@ export default {
   'nav.langLabel': 'Language: English. Switch to Simplified Chinese',
 
   'motion.reduce': 'Reduce motion',
-  'motion.play': 'Play animations',
   'theme.light': 'Light theme', // toggle label; aria-pressed carries the state
 
   'rail.label': 'Panels',

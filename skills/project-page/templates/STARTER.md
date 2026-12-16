@@ -35,7 +35,9 @@ Targets at every size from 1280 x 720 to 2560 x 1440, in both languages and both
 
 ## 3. Replace the placeholders
 
-Search for `{{` in `index.html`, `404.html`, `sitemap.xml` and `js/strings/`. The canonical URL is absolute and ends in `/`; write it only once the repository's final owner and domain are known. The placeholder copy states the copy budget for its own slot: replace it with real copy that obeys the same rule. The deploy workflow fails while any `{{PLACEHOLDER}}` remains.
+Search for `{{` in `index.html`, `404.html`, `sitemap.xml` and `js/strings/`. The canonical URL is absolute and ends in `/`; write it only once the repository's final owner and domain are known. The placeholder copy states the copy budget for its own slot: replace it with real copy that obeys the same rule. The deploy workflow fails while any `{{PLACEHOLDER}}` remains, while `index.html` still uses `placeholder.svg` or `placeholder-light.svg`, while `js/strings/` still holds the placeholder alt text ("Placeholder", "占位") or the sample references ("Author et al."), and while the file named in `og:image` is missing or empty: replace every photograph (`data-src-dark` / `data-src-light` and the `<noscript>` copy), its alt text in both languages, the references, and add the social card.
+
+Settings in `localStorage` (language, theme, motion) are stored under a per-site prefix (`js/store.js`): every project site under one `<owner>.github.io` shares one `localStorage`. `index.html` derives the prefix from its directory; `404.html` takes it from `data-site="{{BASE_PATH}}"`, which must equal that directory. For a single-theme site, remove both theme toggles and add `data-theme-lock` next to `data-theme-default` on `<html>` in `index.html` and `404.html`.
 
 ## 4. Add a panel
 
@@ -58,7 +60,7 @@ Every visible string lives in `js/strings/en.js` and `zh.js` (keys referenced by
 ## 7. Deploy (GitHub Pages)
 
 1. Settings > Pages > Source: GitHub Actions (or `gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`).
-2. Push to `main`. `.github/workflows/pages.yml` checks that dependencies were fetched and no placeholder remains, then publishes only `index.html`, `.nojekyll`, `assets/`, `css/`, `js/`, `vendor/`, and `404.html`, `sitemap.xml`, `robots.txt` if they exist (a noindex page deletes `sitemap.xml`).
+2. Push to `main`. `.github/workflows/pages.yml` checks that dependencies were fetched, that no `{{PLACEHOLDER}}`, placeholder photograph, placeholder alt text or sample reference remains, and that the `og:image` file exists, then publishes only `index.html`, `.nojekyll`, `assets/`, `css/`, `js/`, `vendor/`, and `404.html`, `sitemap.xml`, `robots.txt` if they exist (a noindex page deletes `sitemap.xml`).
 3. Check the live URL: page, `?lang=zh`, PDF, fonts, images, sitemap, a made-up path for the 404 page.
 
 `docs/` (brief, source notes), `.claude/` and `tools/.cache/` are in `.gitignore`: internal working files never belong in a public repository.
@@ -75,11 +77,14 @@ js/main.js              boot: deck, nav, language, theme and motion toggles, her
 js/deck.js              paged deck controller (steps, input, hash, rail, flow fallback)
 js/i18n.js              t(), setLang(), onLangChange(), head metadata
 js/theme.js             getTheme(), setTheme(), onThemeChange(), toggles, per-theme images
+js/store.js             storeKey(): per-site localStorage keys
 js/strings/en.js, zh.js all page strings
 js/viz/example-steps.js reference diagram module (3 steps)
 dev/harness.html        one module at a time, with step controls
 dev/audit.js            fit, photo-over-text, minimum text size and contrast audit (all(): both themes)
 dev/hero-probe.js       hero contrast clearance, visible photo area and subject crop, any image
+dev/photo-probe.js      text over any photograph, pixel by pixel through its CSS masks (the audit runs it)
+dev/colour.js           colour parsing and compositing shared by the dev tools
 tools/fetch-deps.py     pinned downloads with SHA-256 checks
 tools/build-cjk-subset.py  Chinese heading font subset
 assets/img/placeholder.svg, placeholder-light.svg  stand-ins for photographs (dark, light): replace with real images

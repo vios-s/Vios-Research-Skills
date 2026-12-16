@@ -41,7 +41,7 @@ References in this repository:
 - Readers: <who, what they know, what they do not know, devices>
 - Goal: in <three> minutes a reader <understands X, sees Y, wants to Z>. The one action: <action>.
 - Feel: <e.g. calm, cinematic, scientific>. Animation carries the explanation; it is never decoration only.
-- Themes: <dark and light with a toggle | dark only | light only>; first visit shows <dark | light | auto (follows the operating system)>; social card rendered in <theme>.
+- Themes: <dark and light with a toggle | dark only | light only>; first visit shows <dark | light | auto (follows the operating system)>; social card rendered in <theme>. A single theme means: remove both theme toggles from `index.html`, set `data-theme-default` to that theme and add `data-theme-lock` to `<html>` (index.html and 404.html), so neither `?theme=` nor a choice stored by another site on the same origin can switch it.
 
 ## 2. Content rules (non-negotiable)
 1. The source document is the only source of facts. Keep its conditional voice for unbuilt work.

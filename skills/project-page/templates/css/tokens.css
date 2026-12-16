@@ -95,14 +95,17 @@
   --accent-soft: rgb(245 184 96 / 0.14);   /* accent tint for chips, hovers, button ring */
   --accent-line: rgb(245 184 96 / 0.4);    /* accent hairlines */
   --accent-shade: rgb(0 0 0 / 0.18);       /* loading skeleton on an accent button */
-  --bg-translucent: rgb(0 0 0 / 0.6);      /* floating nav */
+  --bg-translucent: rgb(0 0 0 / 0.9);      /* floating nav: faint text keeps 4.5:1 over a white photo pixel (needs 0.88) */
   --bg-veil: rgb(0 0 0 / 0.92);            /* mobile menu panel */
 }
 
 /* Light: designed, not inverted. Warm off-white page, near-black text, an
    accent darkened until it carries text and sits on white, and state
-   colours re-chosen to reach 4.5:1 as text on the page and on surfaces. */
-[data-theme="light"] {
+   colours re-chosen to reach 4.5:1 as text on the page and on surfaces.
+   The second selector applies it without JavaScript when the site default
+   is light (the head script has not set data-theme). */
+[data-theme="light"],
+:root[data-theme-default="light"]:not([data-theme]) {
   color-scheme: light;
   --accent: #8A5000;      /* 5.93:1 on --bg, 4.90:1 on --surface-3 */
   --on-accent: #FFFFFF;   /* 6.51:1 on --accent */
@@ -134,7 +137,7 @@
   --accent-soft: rgb(138 80 0 / 0.12);
   --accent-line: rgb(138 80 0 / 0.4);
   --accent-shade: rgb(255 255 255 / 0.25);
-  --bg-translucent: rgb(247 244 238 / 0.72);
+  --bg-translucent: rgb(247 244 238 / 0.9); /* floating nav: faint text keeps 4.5:1 over a black photo pixel (needs 0.85) */
   --bg-veil: rgb(247 244 238 / 0.95);
 }
 

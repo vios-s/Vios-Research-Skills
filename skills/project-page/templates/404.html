@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme-default="dark">
+<html lang="en" data-theme-default="dark" data-site="{{BASE_PATH}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,10 +9,15 @@
   <meta name="color-scheme" content="dark light">
   <script>
     /* Same theme resolution as index.html: ?theme=, stored choice, default.
-       Keep data-theme-default and the --bg values in step with index.html. */
+       Keep data-theme-default, data-theme-lock and the --bg values in step
+       with index.html. This page is served at any depth, so its storage
+       prefix comes from data-site (the base path), which equals the
+       directory index.html derives its prefix from. */
     (function () {
-      var d = document.documentElement, t = new URLSearchParams(location.search).get('theme'), def = d.getAttribute('data-theme-default') || 'dark';
-      try { if (t !== 'light' && t !== 'dark') t = localStorage.getItem('theme'); } catch (e) {}
+      var d = document.documentElement, def = d.getAttribute('data-theme-default') || 'dark';
+      var sp = d.getAttribute('data-site') + ':', lock = d.hasAttribute('data-theme-lock');
+      var t = lock ? null : new URLSearchParams(location.search).get('theme');
+      try { if (!lock && t !== 'light' && t !== 'dark') t = localStorage.getItem(sp + 'theme'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = def === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'light' ? 'light' : 'dark');
       d.setAttribute('data-theme', t);
       var tc = document.querySelector('meta[name="theme-color"]');

@@ -4,29 +4,36 @@
 //   m.line(await m.probe())                                  // one line
 //   await m.probe({ subject: { x0: 0.5, x1: 0.9, y0: 0.1, y1: 0.7 } })
 //
-// The photograph is drawn to a canvas, mapped through object-fit: cover and
-// the computed object-position, and multiplied by the box's mask as written
-// in css/base.css (desktop, 768px and wider): the left fade over 14 percent
-// of the box width, intersected with the union of (a) the long top fade,
-// clear over --hero-overlap + 24px and full 12 percent of the box height
-// later, and (b) right of --hero-clear-x (headline ink + 24px), a 48px top
-// fade. Keep this model in step with the CSS if you change the mask.
+// The photograph is sampled through object-fit and object-position and
+// multiplied by its masks, read from the computed CSS of the img and every
+// ancestor (dev/photo-probe.js evaluates every linear-gradient layer and
+// mask-composite, so the model cannot drift from css/base.css; a mask it
+// cannot evaluate makes the probe return UNMEASURED, never a pass).
 //
 // The rule works in either theme: a visible photo pixel fails when, blended
-// with the page background through the mask, it would drop a text box's
-// contrast below minContrast against that box's own text colour (gradient
-// text: its weakest stop). Light text over bright pixels fails on the dark
+// with the page background through the mask and seen through any backing
+// between it and the text (the nav's and the rail's), it would drop a text
+// box below its need (4.5:1, 3:1 for large text) against that box's own
+// colours: every gradient stop, and every descendant with its own colour
+// (the accent phrase) as its own box. Text boxes: the hero's eyebrow,
+// headline, sub, byline, actions and scroll cue, the nav, and the rail's
+// current panel name and step (.rail__name, .rail__step). Light text over bright pixels fails on the dark
 // theme; dark text over dark or busy pixels fails on the light theme.
 //
 // Options (all optional):
 //   minContrast  contrast every text box must keep against any photo pixel
-//              within the clearance (default 4.5)
+//              within the clearance (default 4.5, 3 for large text; any
+//              other value applies to every box)
 //   subject    the part of the picture that must stay in view, as fractions
 //              of the image { x0, x1, y0, y1 }. Falls back to the hero img's
 //              data-subject="x0,y0,x1,y1" attribute; skipped if neither.
 //   labels     CSS selector for extra elements inside the hero (for example
 //              labels drawn by a backdrop viz) to test against the text boxes
 //   panel      CSS selector of the hero panel (default '.panel--hero')
+//   frame      CSS selector of the photo frame in it (default '.hero__media';
+//              any frame works, its masks are read from the CSS). For text
+//              over the photographs of every other panel use
+//              dev/photo-probe.js (dev/audit.js runs it)
 //
 // Reports:
 //   box        the photo box (left, top, width x height)
@@ -44,33 +51,8 @@
 //              of it at half mask strength or more
 //   labels     label boxes overlapping text boxes, and the smallest gap
 
-const ramp = (v, a, b) => (v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a));
-const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-const relLum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-const contrast = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-function parseColor(s) {
-  let m = s && s.match(/^rgba?\(([^)]+)\)/);
-  if (m) { const v = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; }
-  m = s && s.match(/^color\(srgb\s+([^)]+)\)/);
-  if (m) { const v = m[1].split(/[\s/]+/).filter(Boolean).map(parseFloat); return [v[0] * 255, v[1] * 255, v[2] * 255, v.length > 3 ? v[3] : 1]; }
-  return null;
-}
-// Relative luminances of the colours a text element shows (gradient stops
-// for background-clip: text, otherwise its colour)
-function textLums(el) {
-  const cs = getComputedStyle(el);
-  const fill = parseColor(cs.webkitTextFillColor);
-  if (fill && fill[3] === 0) {
-    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-      const ncs = getComputedStyle(n);
-      if (ncs.backgroundImage.includes('gradient') && (ncs.webkitBackgroundClip === 'text' || ncs.backgroundClip === 'text')) {
-        return (ncs.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb[^)]+\)/g) || []).map(parseColor).filter(Boolean).map((c) => relLum(c[0], c[1], c[2]));
-      }
-    }
-  }
-  const c = fill && fill[3] > 0 ? fill : parseColor(cs.color);
-  return c ? [relLum(c[0], c[1], c[2])] : [];
-}
+import { parseColor, lum, ratioLum, pageBackground, stackOf, textColours, textHolders, inkRects, needFor } from './colour.js';
+import { maskChain, sampler, photoPoint } from './photo-probe.js';
 
 function readSubject(img, subject) {
   if (subject) return subject;
@@ -80,10 +62,10 @@ function readSubject(img, subject) {
   return [x0, y0, x1, y1].every(Number.isFinite) ? { x0, y0, x1, y1 } : null;
 }
 
-export async function probe({ minContrast = 4.5, subject = null, labels = '', panel: sel = '.panel--hero' } = {}) {
+export async function probe({ minContrast = 4.5, subject = null, labels = '', panel: sel = '.panel--hero', frame = '.hero__media' } = {}) {
   const panel = document.querySelector(sel);
   if (!panel) return { error: `no ${sel}` };
-  const media = panel.querySelector('.hero__media');
+  const media = panel.querySelector(frame);
   const img = media && media.querySelector('img');
   if (!img) return { error: 'no hero image' };
   if (!img.complete || !img.naturalWidth) {
@@ -99,61 +81,46 @@ export async function probe({ minContrast = 4.5, subject = null, labels = '', pa
   const ox = box.left + (box.width - dw) * pos[0];
   const oy = box.top + (box.height - dh) * pos[1];
 
-  // Canvas copy (an SVG needs an explicit size; same origin, so no taint)
-  const W = 800, H = Math.max(1, Math.round(W * nh / nw));
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.fillStyle = getComputedStyle(document.body).backgroundColor; g.fillRect(0, 0, W, H); // transparent image areas show the page
-  g.drawImage(img, 0, 0, W, H);
-  let d;
-  try { d = g.getImageData(0, 0, W, H).data; } catch { return { error: 'canvas is tainted: serve the image from the same origin' }; }
+  // Pixels and mask: the same model as dev/photo-probe.js, read from the
+  // computed CSS (every mask layer of the img and its ancestors), so this
+  // probe never drifts from base.css
+  const chain = maskChain(img, panel);
+  if (chain.unmeasured) return { error: `UNMEASURED: ${chain.unmeasured}` };
+  const smp = await sampler(img);
+  if (smp.unmeasured) return { error: `UNMEASURED: ${smp.unmeasured}` };
+  const alpha = chain.alpha;
+  const base = pageBackground();
 
-  const overlap = parseFloat(getComputedStyle(media).getPropertyValue('--hero-overlap')) || 0;
-  const desktop = VW >= 768;
-  const clearX = parseFloat(media.style.getPropertyValue('--hero-clear-x'));
-  const alpha = (x, y) => {
-    if (!desktop) return 1;
-    const bx = x - mbox.left, by = y - mbox.top;
-    const A = ramp(bx, 0, mbox.width * 0.14);
-    const B = ramp(by, overlap + 24, overlap + 24 + mbox.height * 0.12);
-    const C = ramp(by, 0, 48);
-    const D = Number.isFinite(clearX) ? ramp(bx, clearX, clearX + 64) : 0;
-    const cd = C * D;
-    return A * (B + cd * (1 - B));
-  };
-  // Page background, for blending masked pixels
-  const pageBg = parseColor(getComputedStyle(document.body).backgroundColor) || [0, 0, 0, 1];
-  const rgbAt = (x, y) => {
-    const u = Math.floor((x - ox) / dw * W), v = Math.floor((y - oy) / dh * H);
-    if (u < 0 || v < 0 || u >= W || v >= H) return null;
-    const i = (v * W + u) * 4;
-    return [d[i], d[i + 1], d[i + 2]];
-  };
-
-  // Text boxes (ink rectangles for text, element boxes for controls), each
-  // with the luminances of its own text colours
+  // Text boxes: the ink of every element holding text in the hero's text
+  // (an accent phrase with its own colour is its own box), the nav and the
+  // rail's current panel name, each with its colours and the backings
+  // between it and the photo (stackOf)
   const boxes = [];
-  const ink = (el, name) => {
-    const lums = textLums(el);
-    const rg = document.createRange(); rg.selectNodeContents(el);
-    [...rg.getClientRects()].forEach((b) => b.width && b.height && boxes.push({ name, b, lums }));
-  };
-  panel.querySelectorAll('.hero__eyebrow, .hero__line, .hero__sub, .hero__byline').forEach((el) => ink(el, el.className.split(' ')[0]));
+  const addText = (scope, stop, chrome = false) => textHolders(scope).forEach((el) => {
+    if (el.closest('[data-contrast="by-design"]')) return;
+    const tc = textColours(el);
+    if (!tc.colours.length && !tc.unparsed) return;
+    const stack = stackOf(el, { stop });
+    const name = (el.classList[0] || el.tagName.toLowerCase());
+    const need = minContrast === 4.5 ? needFor(el) : minContrast; // default: 4.5, 3 for large text
+    inkRects(el).forEach((b) => boxes.push({ name, b, colours: tc.colours, stack, need, chrome, unparsed: tc.unparsed || stack.unparsed }));
+  });
+  panel.querySelectorAll('.hero__eyebrow, .hero__title, .hero__sub, .hero__byline, .scroll-cue').forEach((el) => addText(el, panel));
   // A control with its own opaque fill (the primary button) keeps its text
   // contrast on that fill; what the photo can spoil is the fill's edge, so it
   // is tested as a graphic: fill colour against the pixel at 3:1
-  panel.querySelectorAll('.hero__actions > *, .scroll-cue').forEach((el) => {
+  panel.querySelectorAll('.hero__actions > *').forEach((el) => {
     const fill = parseColor(getComputedStyle(el).backgroundColor);
-    const name = el.className.split(' ')[0], b = el.getBoundingClientRect();
-    if (fill && fill[3] >= 0.99) boxes.push({ name, b, lums: [relLum(fill[0], fill[1], fill[2])], min: 3 });
-    else boxes.push({ name, b, lums: textLums(el.querySelector('span') || el) });
+    if (fill && fill[3] >= 0.99) boxes.push({ name: el.classList[0] || 'action', b: el.getBoundingClientRect(), colours: [fill], stack: (leaf, bg) => (leaf ? leaf.slice(0, 3) : bg), need: 3 });
+    else addText(el, panel);
   });
-  const nav = document.querySelector('.nav');
-  if (nav) boxes.push({ name: 'nav', b: nav.getBoundingClientRect(), lums: textLums(nav.querySelector('.nav__link') || nav) });
+  document.querySelectorAll('.nav, .rail__name, .rail__step').forEach((el) => addText(el, document.body, true));
+  const unparsedBox = boxes.find((x) => x.unparsed);
+  if (unparsedBox) return { error: `UNMEASURED: colour not parsed on ${unparsedBox.name}: ${unparsedBox.unparsed}` };
 
-  // Visible pixels on a 4px grid; a pixel fails for a box when its colour,
-  // blended over the page background by the mask, drops that box's contrast
-  // below minContrast
+  // Visible pixels on a 4px grid; a pixel fails for a box when the pixel,
+  // blended over the page background by the mask and seen through the
+  // box's backings, drops one of the box's colours below its need
   const STEP = 4;
   let visArea = 0, halfArea = 0, failing = 0;
   let clearance = Infinity, worst = '';
@@ -163,12 +130,13 @@ export async function probe({ minContrast = 4.5, subject = null, labels = '', pa
       const a = alpha(x, y);
       visArea += STEP * STEP; if (a >= 0.5) halfArea += STEP * STEP;
       if (a <= 0) continue;
-      const c = rgbAt(x, y);
-      if (!c) continue;
-      const pl = relLum(c[0] * a + pageBg[0] * (1 - a), c[1] * a + pageBg[1] * (1 - a), c[2] * a + pageBg[2] * (1 - a));
+      const px = smp.rgbaAt(x, y);
+      if (!px) continue;
+      const bg = photoPoint(px, a, base);
       let any = false;
-      boxes.forEach(({ name, b, lums, min }) => {
-        if (!lums.some((l) => contrast(l, pl) < (min || minContrast))) return;
+      boxes.forEach(({ name, b, colours, stack, need }) => {
+        const lb = lum(stack(null, bg));
+        if (!colours.some((c) => ratioLum(lum(stack(c, bg)), lb) < need)) return;
         any = true;
         const dx = Math.max(b.left - x, 0, x - b.right), dy = Math.max(b.top - y, 0, y - b.bottom);
         const dist = dx || dy ? Math.hypot(dx, dy) : -1;
@@ -206,8 +174,8 @@ export async function probe({ minContrast = 4.5, subject = null, labels = '', pa
     let gap = Infinity;
     panel.querySelectorAll(labels).forEach((el) => {
       const l = el.getBoundingClientRect(); if (!l.width) return;
-      boxes.forEach(({ name, b: t }) => {
-        if (name === 'nav') return;
+      boxes.forEach(({ b: t, chrome }) => {
+        if (chrome) return;
         const dx = Math.max(0, t.left - l.right, l.left - t.right), dy = Math.max(0, t.top - l.bottom, l.top - t.bottom);
         if (!dx && !dy) labelHits++;
         gap = Math.min(gap, Math.hypot(dx, dy));

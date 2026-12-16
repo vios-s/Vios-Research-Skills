@@ -142,7 +142,7 @@ export default {
       [normalLabel, 1],
       [failTick, i >= 1 ? 1 : 0],
       [failLabel, i >= 1 ? 1 : 0],
-      [badTrace, i >= 2 ? 0.4 : 1], // superseded once the fix exists
+      [badTrace, 1], // never faded: a state colour keeps 3:1 as a graphic
       [flagRing, i >= 2 ? 1 : 0],
       [flagLabel, i >= 2 ? 1 : 0],
       [fixLabel, i >= 2 ? 1 : 0],
@@ -203,6 +203,8 @@ export default {
       // the scene's own opacity included (the reduced-motion crossfade
       // animates it), so render(i) is complete from any state
       if (gsap) gsap.set(scene, { opacity: 1 }); else scene.style.opacity = 1;
+      // Superseded once the fix exists: a thinner stroke at full colour
+      badTrace.classList.toggle('is-superseded', i >= 2);
       if (!gsap || !animate) {
         Object.assign(st, target);
         apply();

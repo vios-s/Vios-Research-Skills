@@ -3,8 +3,11 @@
 // The inline script in <head> resolves the theme before first paint, in this
 // order: ?theme=light|dark, the stored choice (localStorage theme), the site
 // default on <html data-theme-default="dark|light|auto"> (auto follows
-// prefers-color-scheme), and writes <html data-theme>. This module keeps it
-// in step afterwards:
+// prefers-color-scheme), and writes <html data-theme>. With
+// <html data-theme-lock> the query and the stored choice are ignored and
+// setTheme() does nothing: a single-theme site (remove the toggles too).
+// The stored key carries the per-site prefix (js/store.js). This module
+// keeps the theme in step afterwards:
 //   getTheme()            'dark' | 'light'
 //   setTheme(t)           applies and stores the reader's choice
 //   onThemeChange(fn)     fn(theme) after every change; returns an unsubscribe
@@ -15,7 +18,10 @@
 // data-src-dark, filled in on first swap). Colours themselves come from
 // tokens.css: CSS and SVG that use the tokens need no code here.
 
+import { storeKey } from './store.js';
+
 const html = document.documentElement;
+const locked = () => html.hasAttribute('data-theme-lock');
 const subs = new Set();
 const KEY = 'theme';
 const valid = (t) => t === 'light' || t === 'dark';
@@ -56,9 +62,9 @@ function apply(theme) {
 }
 
 export function setTheme(theme, { persist = true } = {}) {
-  if (!valid(theme)) return;
+  if (!valid(theme) || locked()) return;
   if (persist) {
-    try { localStorage.setItem(KEY, theme); } catch (e) { /* storage blocked */ }
+    try { localStorage.setItem(storeKey(KEY), theme); } catch (e) { /* storage blocked */ }
     // The stored choice must win on reload, so drop ?theme from the URL
     const url = new URL(location.href);
     if (url.searchParams.has('theme')) { url.searchParams.delete('theme'); history.replaceState(history.state, '', url); }
@@ -89,8 +95,8 @@ export function initThemeToggles() {
     mq.addEventListener('change', (e) => {
       if (html.getAttribute('data-theme-default') !== 'auto') return;
       let stored = null;
-      try { stored = localStorage.getItem(KEY); } catch (err) { /* ignore */ }
-      if (valid(new URLSearchParams(location.search).get('theme')) || valid(stored)) return;
+      try { stored = localStorage.getItem(storeKey(KEY)); } catch (err) { /* ignore */ }
+      if (!locked() && (valid(new URLSearchParams(location.search).get('theme')) || valid(stored))) return;
       apply(e.matches ? 'light' : 'dark');
     });
   }

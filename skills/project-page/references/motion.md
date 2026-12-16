@@ -20,7 +20,7 @@ On a project page the animations carry the explanation. That changes three thing
 The usual policy, "follow `prefers-reduced-motion`", turns the explanation off for every reader whose operating system has the setting on, often without them knowing. For a page whose animations are the content, decide explicitly with the user (intake question 9). The scaffold implements this decision:
 
 - **Motion is on by default**, whatever the operating system setting.
-- **The reader chooses**: a pause/play toggle in the nav and the mobile menu stores `localStorage.motion = "reduced" | "full"` and reloads, so every module re-initialises cleanly in the chosen state.
+- **The reader chooses**: a pause/play toggle in the nav and the mobile menu stores `motion = "reduced" | "full"` in `localStorage` (under the site's key prefix, see `js/store.js`) and reloads; the button's label stays "Reduce motion" and `aria-pressed` carries the state, so every module re-initialises cleanly in the chosen state.
 - **URL overrides**: `?rm=1` forces reduced motion, `?rm=0` clears the stored choice. The toggle removes `?rm` from the URL so the stored choice wins.
 - **A hint, not a banner**: when the operating system asks for reduced motion and the reader has not chosen yet, the toggle gets an accent outline (`html.motion-hint`).
 - **The decision is made before first paint** by the inline script in `<head>` (class `reduced-motion` on `<html>`), so CSS and JavaScript agree; there is deliberately no `@media (prefers-reduced-motion)` block in the CSS.

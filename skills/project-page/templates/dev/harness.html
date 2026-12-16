@@ -25,16 +25,22 @@
   <script>
     (function () {
       var d = document.documentElement, q = new URLSearchParams(location.search);
+      /* the site's storage prefix (js/store.js): this page's directory minus dev/ */
+      var sp = location.pathname.replace(/[^/]*$/, '').replace(/dev\/$/, '') + ':';
+      d.setAttribute('data-store-prefix', sp);
       var lang = q.get('lang');
       var theme = q.get('theme');
-      try { if (theme !== 'light' && theme !== 'dark') theme = localStorage.getItem('theme'); } catch (e) {}
+      try { if (theme !== 'light' && theme !== 'dark') theme = localStorage.getItem(sp + 'theme'); } catch (e) {}
+      /* no query and no stored choice: data-theme-default of index.html is
+         applied once it has been read (dark until then) */
+      if (theme !== 'light' && theme !== 'dark') d.setAttribute('data-theme-unset', '');
       d.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
-      if (lang !== 'en' && lang !== 'zh') { try { lang = localStorage.getItem('lang'); } catch (e) {} }
+      if (lang !== 'en' && lang !== 'zh') { try { lang = localStorage.getItem(sp + 'lang'); } catch (e) {} }
       d.classList.remove('no-js'); d.classList.add('js');
       if (lang === 'zh') d.lang = 'zh-Hans';
       var rm = q.get('rm');
       var stored = null;
-      try { if (rm === '0') localStorage.removeItem('motion'); stored = localStorage.getItem('motion'); } catch (e) {}
+      try { if (rm === '0') localStorage.removeItem(sp + 'motion'); stored = localStorage.getItem(sp + 'motion'); } catch (e) {}
       if (rm === '1' || (rm !== '0' && stored === 'reduced')) d.classList.add('reduced-motion');
       var mode = q.get('mode');
       if (mode !== 'deck' && mode !== 'flow') mode = (innerWidth >= 768 && innerHeight >= 560) ? 'deck' : 'flow';
@@ -108,7 +114,7 @@
     import { mountViz, isReducedMotion } from '../js/main.js';
     import { createDeck, decideMode } from '../js/deck.js';
     import { t, getLang, setLang, onLangChange, applyTranslations } from '../js/i18n.js';
-    import { getTheme, setTheme, onThemeChange } from '../js/theme.js';
+    import { getTheme, setTheme, onThemeChange, syncThemeToggles } from '../js/theme.js';
 
     const name = window.__VIZ__;
     const html = document.documentElement;
@@ -142,14 +148,27 @@
     rm.setAttribute('aria-pressed', String(isReducedMotion()));
     rm.addEventListener('click', () => reloadWith('rm', isReducedMotion() ? '0' : '1'));
 
+    // Theme: the site's data-theme-default and data-theme-lock (from index.html)
+    // apply when the URL and storage name no theme
+    if (doc) {
+      const di = doc.documentElement;
+      if (di.hasAttribute('data-theme-lock')) html.setAttribute('data-theme-lock', '');
+      const def = di.getAttribute('data-theme-default') || 'dark';
+      if (html.hasAttribute('data-theme-unset') || html.hasAttribute('data-theme-lock')) {
+        const t0 = def === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'light' ? 'light' : 'dark');
+        html.removeAttribute('data-theme-lock'); setTheme(t0, { persist: false });
+        if (di.hasAttribute('data-theme-lock')) html.setAttribute('data-theme-lock', '');
+      }
+    }
     // Toolbar: theme, live (not stored: the harness never changes the page's choice)
     const themeBtn = $('[data-h-theme]');
-    const syncTheme = () => themeBtn.setAttribute('aria-pressed', String(getTheme() === 'light'));
-    themeBtn.addEventListener('click', () => {
+    const syncTheme = () => { themeBtn.setAttribute('aria-pressed', String(getTheme() === 'light')); syncThemeToggles(); };
+    const flipTheme = () => {
       const next = getTheme() === 'light' ? 'dark' : 'light';
       setTheme(next, { persist: false });
       const u = new URL(location.href); u.searchParams.set('theme', next); history.replaceState(null, '', u);
-    });
+    };
+    themeBtn.addEventListener('click', flipTheme);
     onThemeChange(syncTheme);
     syncTheme();
 
@@ -191,6 +210,12 @@
       main.insertAdjacentHTML('beforeend', '<p class="harness-empty body-3">Choose a viz in the toolbar, or open dev/harness.html?viz=example-steps</p>');
     }
     document.querySelectorAll('[data-lang-toggle]').forEach((b) => b.addEventListener('click', () => setLang(getLang() === 'en' ? 'zh' : 'en')));
+    // The copied nav's theme toggles act like the toolbar button
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', flipTheme));
+    syncTheme();
+    // Per-theme photographs in the copied panel (index.html's inline
+    // pickThemeImages calls do not run in adopted markup)
+    document.querySelectorAll('img[data-src-dark]:not([src])').forEach((i) => i.setAttribute('src', (getTheme() === 'light' && i.dataset.srcLight) || i.dataset.srcDark));
     applyTranslations(document);
 
     // Mini deck: the real controller with this single panel

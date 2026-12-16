@@ -40,7 +40,6 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--bg);
-  color-scheme: dark;
   hanging-punctuation: first last;
 }
 body {
@@ -450,6 +449,10 @@ html.menu-open { overflow: hidden; }
 .rail__list { pointer-events: auto; }
 /* No transform on .rail: .rail__now is fixed to the viewport corner */
 .rail__list { display: grid; gap: 0; justify-items: end; }
+/* Photographs can bleed under the rail's corner: the ticks and the current
+   panel name sit on the same backing as the nav (--bg-translucent keeps
+   faint text at 4.5:1 over any photo pixel, ticks at 3:1) */
+.rail__list { padding: var(--space-50) 0; border-radius: var(--radius-full); background: var(--bg-translucent); }
 .rail__tick {
   position: relative;
   display: flex;
@@ -463,13 +466,13 @@ html.menu-open { overflow: hidden; }
   content: "";
   width: var(--space-100);
   height: 1px;
-  background: var(--stroke-2);
+  background: var(--mark-faint); /* the tick is the button's only visible part: 3:1 as a graphic */
   transform-origin: right center;
   transition: background-color var(--dur-fast) var(--ease), transform var(--dur-base) var(--ease);
 }
 .rail__tick:hover::after { background: var(--text-muted); transform: scaleX(1.5); }
 .rail__tick[aria-current="step"]::after { background: var(--accent); transform: scaleX(2); }
-.rail__tick.is-past::after { background: var(--mark-faint); }
+.rail__tick.is-past::after { background: var(--text-faint); }
 .rail__label {
   position: absolute;
   right: calc(100% + var(--space-75));
@@ -493,6 +496,10 @@ html.menu-open { overflow: hidden; }
   bottom: var(--space-300);
   display: flex;
   gap: var(--space-100);
+  padding: var(--space-50) var(--space-100);
+  border: 1px solid var(--stroke-1);
+  border-radius: var(--radius-full);
+  background: var(--bg-translucent);
   color: var(--text-faint);
   pointer-events: none;
 }
@@ -827,6 +834,24 @@ html.is-deck body {
   mask-composite: intersect;
 }
 .panel-photo--rq .photo { object-position: 70% 60%; }
+/* data-clear-text: the photograph stays transparent over the panel's text
+   and 24px around it, then fades in over 64px. js/main.js
+   (initPhotoClearance) measures the text's ink inside the frame and sets
+   --clear-x (text right + 24px) and --clear-y (text bottom + 24px), relative
+   to the frame; the picture shows right of the text OR below it. This mask
+   sits on the img, the frame keeps its soft edge mask: the two multiply. */
+/* Without JavaScript the <noscript> copy shows; the src-less img does not */
+.no-js img[data-src-dark]:not([src]) { display: none; }
+.photo-frame[data-clear-text] .photo {
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent var(--clear-x, 0px), var(--mask) calc(var(--clear-x, 0px) + 64px)),
+    linear-gradient(to bottom, transparent var(--clear-y, 0px), var(--mask) calc(var(--clear-y, 0px) + 64px));
+  -webkit-mask-composite: source-over;
+  mask-image:
+    linear-gradient(90deg, transparent var(--clear-x, 0px), var(--mask) calc(var(--clear-x, 0px) + 64px)),
+    linear-gradient(to bottom, transparent var(--clear-y, 0px), var(--mask) calc(var(--clear-y, 0px) + 64px));
+  mask-composite: add;
+}
 .is-deck .panel--rq .panel__inner { align-content: start; }
 .panel--rq:not(:has(.panel-photo img)) .panel__inner { align-content: center; }
 .tagline__full { display: grid; gap: var(--space-100); max-width: var(--measure); margin-top: var(--space-200); }

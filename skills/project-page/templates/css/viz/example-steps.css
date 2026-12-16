@@ -28,7 +28,9 @@ html:not(.is-deck) .viz[data-viz="example-steps"] .ex__text { min-height: 0; }
   stroke-linejoin: round;
 }
 .viz[data-viz="example-steps"] .ex__trace--ok { stroke: var(--ok); }
-.viz[data-viz="example-steps"] .ex__trace--danger { stroke: var(--danger); }
+.viz[data-viz="example-steps"] .ex__trace--danger { stroke: var(--danger); transition: stroke-width var(--dur-base) var(--ease); }
+/* superseded: thinner, never faded (fading drops the state colour below 3:1) */
+.viz[data-viz="example-steps"] .ex__trace--danger.is-superseded { stroke-width: 1.25; }
 .viz[data-viz="example-steps"] .ex__trace--fix { stroke: var(--fix); }
 .viz[data-viz="example-steps"] .ex__tick { stroke: var(--danger); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
 .viz[data-viz="example-steps"] .ex__flag { fill: none; stroke: var(--flag); stroke-width: 1.5; stroke-dasharray: 4 4; }

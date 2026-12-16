@@ -15,10 +15,20 @@
 //     its own and every ancestor's opacity, falls below 4.5:1 against the
 //     nearest opaque background (3:1 for text rendered at 24px and up).
 //     Checked at the panel's first and last step. Gradient text is checked
-//     at its weakest stop; SVG text uses its fill. Text over photographs is
-//     measured by dev/hero-probe.js, not here. Opt out decorative text with
+//     at every stop; SVG text uses its fill times fill-opacity, over the
+//     fill of the shape drawn behind it; an opacity group fades its own
+//     background together with the text. Every element that holds a text
+//     node is checked (TreeWalker). A colour the parser cannot read is
+//     reported as UNPARSED, never passed. Opt out decorative text with
 //     data-contrast="by-design" on it or an ancestor.
+//   - PHOTO CONTRAST FAIL for text (and the nav and rail label) over a
+//     photograph, measured pixel by pixel through the photo's masks by
+//     dev/photo-probe.js, at the first and last step; UNMEASURED (never a
+//     pass) where a mask, an image or a colour could not be evaluated.
 // When review finds a problem this script missed, add a check for it here.
+
+import { parseColor, lum, ratio, stackOf, textColours, textHolders, needFor, describe, renderedSize } from './colour.js';
+import { measurePanel } from './photo-probe.js';
 
 const MIN_PX = 12;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,25 +38,12 @@ export const finish = () => {
   if (window.gsap) window.gsap.globalTimeline.getChildren(true, true, false).forEach((t) => { if (t.repeat() !== -1) t.progress(1); });
 };
 
-// Rendered font size in CSS pixels, SVG scaling included
-function renderedSize(el) {
-  const fs = parseFloat(getComputedStyle(el).fontSize);
-  if (el instanceof SVGElement && el.getScreenCTM) {
-    const m = el.getScreenCTM();
-    if (m) return fs * Math.hypot(m.a, m.b);
-  }
-  return fs;
-}
-
 function smallText(panel) {
   const bad = [];
   const seen = new Set();
-  panel.querySelectorAll('h1,h2,h3,h4,p,li,dt,dd,a,button,span,text,tspan,label').forEach((el) => {
-    if (el.closest('.sr-only')) return;
-    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
-    if (!own) return;
+  textHolders(panel).forEach((el) => {
     const cs = getComputedStyle(el);
-    if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return;
+    if (Number(cs.opacity) === 0) return;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const px = renderedSize(el);
@@ -59,88 +56,50 @@ function smallText(panel) {
 }
 
 /* ------------------------------ contrast ------------------------------ */
-// Parses rgb(), rgba() and color(srgb ...) into [r, g, b, a] (0..255, 0..1)
-function parseColor(s) {
-  if (!s || s === 'transparent') return [0, 0, 0, 0];
-  let m = s.match(/^rgba?\(([^)]+)\)/);
-  if (m) {
-    const v = m[1].split(/[\s,/]+/).filter(Boolean).map(parseFloat);
-    return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1];
-  }
-  m = s.match(/^color\(srgb\s+([^)]+)\)/);
-  if (m) {
-    const v = m[1].split(/[\s/]+/).filter(Boolean).map(parseFloat);
-    return [v[0] * 255, v[1] * 255, v[2] * 255, v.length > 3 ? v[3] : 1];
+// Colour maths, text walking and compositing live in dev/colour.js
+// SVG text drawn on a shape: the fill of the topmost earlier sibling shape
+// (of the text or of one of its ancestors inside the svg) whose box holds it
+function shapeBehind(el) {
+  const t = el.getBoundingClientRect();
+  for (let n = el; n && n instanceof SVGElement && n.tagName.toLowerCase() !== 'svg'; n = n.parentElement) {
+    for (let s = n.previousElementSibling; s; s = s.previousElementSibling) {
+      if (!/^(rect|circle|ellipse|path|polygon|g)$/i.test(s.tagName)) continue;
+      const b = s.getBoundingClientRect();
+      if (!(b.left <= t.left + 0.5 && b.right >= t.right - 0.5 && b.top <= t.top + 0.5 && b.bottom >= t.bottom - 0.5)) continue;
+      const shape = s.tagName.toLowerCase() === 'g' ? [...s.querySelectorAll('rect,circle,ellipse,path,polygon')].pop() : s;
+      if (!shape) continue;
+      const cs = getComputedStyle(shape);
+      if (cs.fill === 'none' || cs.display === 'none' || cs.visibility === 'hidden') continue;
+      const c = parseColor(cs.fill);
+      if (!c) return { unparsed: cs.fill };
+      const a = c[3] * (Number(cs.fillOpacity) || 0) * (Number(getComputedStyle(s).opacity) || 0) * (s === shape ? 1 : Number(cs.opacity));
+      if (a <= 0) continue;
+      return { fill: [c[0], c[1], c[2], a] };
+    }
   }
   return null;
 }
-const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-export const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-const over = (fg, a, bg) => [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a));
-
-// Background behind el: composite translucent ancestor backgrounds down to
-// the first opaque one (page background if none)
-function backgroundOf(el) {
-  const layers = [];
-  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-    if (n instanceof SVGElement && n.tagName.toLowerCase() !== 'svg') continue;
-    const c = parseColor(getComputedStyle(n).backgroundColor);
-    if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; }
-  }
-  let base = parseColor(getComputedStyle(document.body).backgroundColor);
-  if (!base || base[3] < 1) base = parseColor(getComputedStyle(document.documentElement).backgroundColor);
-  if (!base || base[3] < 1) base = [0, 0, 0, 1];
-  let bg = base.slice(0, 3);
-  if (layers.length && layers[layers.length - 1][3] >= 1) bg = layers.pop().slice(0, 3);
-  for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], layers[i][3], bg);
-  return bg;
-}
-function opacityChain(el) {
-  let a = 1;
-  for (let n = el; n && n.nodeType === 1; n = n.parentElement) a *= Number(getComputedStyle(n).opacity);
-  return a;
-}
-// Text colours to test: SVG fill, gradient stops for background-clip text,
-// otherwise the text fill colour or the colour
-function textColours(el, cs) {
-  if (el instanceof SVGElement) return [parseColor(cs.fill)].filter(Boolean);
-  const fill = parseColor(cs.webkitTextFillColor);
-  if (fill && fill[3] === 0) {
-    // Transparent fill: the text shows a background-clip: text gradient set
-    // on this element or an ancestor (the hero title's lines)
-    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-      const ncs = getComputedStyle(n);
-      if (ncs.backgroundImage.includes('gradient') && (ncs.webkitBackgroundClip === 'text' || ncs.backgroundClip === 'text')) {
-        return (ncs.backgroundImage.match(/rgba?\([^)]+\)|color\(srgb[^)]+\)/g) || []).map(parseColor).filter(Boolean);
-      }
-    }
-    return [];
-  }
-  return [fill && fill[3] > 0 ? fill : parseColor(cs.color)].filter(Boolean);
-}
 export function lowContrast(scope) {
   const bad = [];
-  const seen = new Set();
-  scope.querySelectorAll('h1,h2,h3,h4,h5,p,li,dt,dd,a,button,span,em,strong,small,label,text,tspan').forEach((el) => {
-    if (el.closest('.sr-only, [data-contrast="by-design"], [aria-disabled="true"], :disabled')) return;
-    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
-    if (!own) return;
-    const cs = getComputedStyle(el);
-    if (cs.visibility === 'hidden' || cs.display === 'none') return;
+  const seenKeys = new Set();
+  const push = (k) => { if (!seenKeys.has(k)) { seenKeys.add(k); bad.push(k); } };
+  textHolders(scope).forEach((el) => {
+    if (el.closest('[data-contrast="by-design"], [aria-disabled="true"], :disabled')) return;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) return;
-    const alpha = opacityChain(el);
-    if (alpha === 0) return;
-    const px = renderedSize(el);
-    const need = px >= 24 ? 3 : 4.5;
-    const bg = backgroundOf(el);
+    const stack = stackOf(el);
+    // Fully transparent through its opacity chain: not visible
+    if (lum(stack([255, 255, 255, 1], [0, 0, 0])) === lum(stack([0, 0, 0, 1], [0, 0, 0]))) return;
+    const need = needFor(el);
+    const tc = textColours(el);
+    const shape = el instanceof SVGElement ? shapeBehind(el) : null;
+    const unparsed = tc.unparsed || stack.unparsed || (shape && shape.unparsed);
+    if (unparsed) { push(`${describe(el)} UNPARSED colour ${String(unparsed).slice(0, 40)} (reported, not passed)`); return; }
+    const extra = shape ? shape.fill : null;
+    const back = stack(null, null, extra);
     let worst = Infinity;
-    textColours(el, cs).forEach((c) => { worst = Math.min(worst, ratio(over(c, c[3] * alpha, bg), bg)); });
-    if (worst < need) {
-      const key = `${el.tagName.toLowerCase()} ${worst.toFixed(2)}:1 (needs ${need}) "${el.textContent.trim().slice(0, 24)}"`;
-      if (!seen.has(key)) { seen.add(key); bad.push(key); }
-    }
+    tc.colours.forEach((c) => { worst = Math.min(worst, ratio(stack(c, null, extra), back)); });
+    if (worst < need) push(`${describe(el)} ${worst.toFixed(2)}:1 (needs ${need})`);
   });
   return bad;
 }
@@ -171,12 +130,11 @@ export async function audit({ withViz = true } = {}) {
     // (faded mask regions are not exempt)
     const hits = [];
     const designed = [];
-    const textEls = [...p.querySelectorAll('h1,h2,h3,p,li,dt,dd,a,button,span')].filter((el) => !el.closest('.photo-frame') && !el.closest('.viz') && el.textContent.trim() && getComputedStyle(el).visibility !== 'hidden');
+    const textEls = textHolders(p).filter((el) => !el.closest('.photo-frame') && !el.closest('.viz'));
     p.querySelectorAll('.photo-frame').forEach((ph) => {
       if (!ph.querySelector('img')) return;
       const a = ph.getBoundingClientRect();
       textEls.forEach((el) => {
-        if ([...el.children].some((c) => textEls.includes(c))) return; // leaf text boxes only
         const b = el.getBoundingClientRect();
         if (!b.width || !b.height) return;
         if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) (ph.dataset.photoOverlay === 'by-design' ? designed : hits).push(`${(el.className || el.tagName).toString().split(' ')[0]}@${Math.round(b.top)}-${Math.round(b.bottom)}`);
@@ -184,21 +142,32 @@ export async function audit({ withViz = true } = {}) {
       photos.push(`${p.id} photo ${Math.round(a.left)},${Math.round(a.top)} ${Math.round(a.width)}x${Math.round(a.height)}`);
     });
     const small = smallText(p);
-    // Contrast at the first step (above) and at the last step
+    // Contrast at the first step (above) and at the last step; text over
+    // photographs (page chrome included) measured by dev/photo-probe.js
     const contrast = lowContrast(p);
+    const photoFail = [], unmeasured = [];
+    const addPhoto = (rows, tag) => rows.forEach((r) => {
+      if (r.clear) return;
+      const k = r.unmeasured ? `${r.name} (${r.unmeasured})${tag}` : `${r.name} ${r.ratio.toFixed(2)}:1 (needs ${r.need})${tag}`;
+      if (r.unmeasured) { if (!unmeasured.includes(k)) unmeasured.push(k); } else if (r.fail && !photoFail.includes(k)) photoFail.push(k);
+    });
+    addPhoto(await measurePanel(p), '');
     const entry = window.deck.panels && window.deck.panels.find((q) => q.el === p);
     const lastStep = (entry ? entry.steps : 1) - 1;
     if (lastStep > 0) {
       window.deck.goTo(p.id, lastStep, { immediate: true });
       await sleep(150); finish(); await sleep(60);
       lowContrast(p).forEach((k) => { if (!contrast.includes(k)) contrast.push(`${k} @last`); });
+      addPhoto(await measurePanel(p), ' @last');
     }
     out.push(`${p.id}: ${Math.round(minT)}-${Math.round(maxB)}/${H}${over ? ' OVER' : ''} title ${fs}px x${lines}`
       + `${mr ? ` mount ${Math.round(mr.width)}x${Math.round(mr.height)}` : ''}`
       + `${hits.length ? ` PHOTO-TEXT FAIL [${hits.join(', ')}]` : ''}`
-      + `${designed.length ? ` photo-under-text by design: ${designed.length} boxes` : ''}`
+      + `${designed.length ? ` photo-under-text by design: ${designed.length} boxes (measured below)` : ''}`
       + `${small.length ? ` MIN-TEXT FAIL [${small.join('; ')}]` : ''}`
-      + `${contrast.length ? ` CONTRAST FAIL [${contrast.join('; ')}]` : ''}`);
+      + `${contrast.length ? ` CONTRAST FAIL [${contrast.join('; ')}]` : ''}`
+      + `${photoFail.length ? ` PHOTO CONTRAST FAIL [${photoFail.join('; ')}]` : ''}`
+      + `${unmeasured.length ? ` UNMEASURED [${unmeasured.join('; ')}]` : ''}`);
   }
   // Page chrome (nav, rail) on the last panel visited
   const chrome = [...document.querySelectorAll('.nav, .rail')].flatMap((el) => lowContrast(el));

@@ -39,6 +39,21 @@ jobs:
           if grep -rl '{{[A-Z_0-9]*}}' $files; then
             echo "unreplaced {{PLACEHOLDER}} values in the files above"; exit 1
           fi
+      - name: Check that the scaffold's stand-in content was replaced
+        run: |
+          # Stand-in photographs, their alt text and the sample references
+          if grep -n 'placeholder\.svg\|placeholder-light\.svg' index.html; then
+            echo "index.html still uses the placeholder photographs: replace them with real images"; exit 1
+          fi
+          if grep -rn 'Placeholder\|占位\|Author et al\.' js/strings; then
+            echo "js/strings still holds placeholder alt text or sample references"; exit 1
+          fi
+          # The social card named in og:image must exist in the site and not be empty
+          og=$(grep -o 'property="og:image" content="[^"]*"' index.html | sed 's/.*content="//; s/"$//')
+          if [ -n "$og" ]; then
+            path=$(echo "$og" | sed -n 's#.*\(assets/.*\)#\1#p')
+            test -s "${path:-$og}" || { echo "og:image file ${path:-$og} is missing or empty"; exit 1; }
+          fi
       - name: Assemble site
         run: |
           mkdir _site

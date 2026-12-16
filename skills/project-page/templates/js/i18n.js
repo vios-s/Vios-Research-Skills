@@ -5,12 +5,13 @@
 //   data-i18n-html="key"                replaces innerHTML (only for trusted strings in js/strings/*)
 //   data-i18n-attr="aria-label:key;title:key2"   sets attributes
 //
-// Language resolution: ?lang=en|zh  >  localStorage("lang")  >  "en".
+// Language resolution: ?lang=en|zh  >  localStorage(<site prefix>lang)  >  "en".
 // Choosing a language persists it and keeps ?lang in the address bar in step
 // if it is already there.
 
 import en from './strings/en.js';
 import zh from './strings/zh.js';
+import { storeKey } from './store.js';
 
 const DICTS = { en, zh };
 const HTML_LANG = { en: 'en', zh: 'zh-Hans' };
@@ -24,7 +25,7 @@ function readInitialLang() {
   const q = new URLSearchParams(location.search).get('lang');
   if (q === 'en' || q === 'zh') return q;
   try {
-    const s = localStorage.getItem(STORAGE_KEY);
+    const s = localStorage.getItem(storeKey(STORAGE_KEY));
     if (s === 'en' || s === 'zh') return s;
   } catch (e) { /* storage blocked */ }
   return 'en';
@@ -87,7 +88,7 @@ export function setLang(lang, { persist = true } = {}) {
   const changed = lang !== current;
   current = lang;
   if (persist) {
-    try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) { /* storage blocked */ }
+    try { localStorage.setItem(storeKey(STORAGE_KEY), lang); } catch (e) { /* storage blocked */ }
     const url = new URL(location.href);
     if (url.searchParams.has('lang')) {
       url.searchParams.set('lang', lang);

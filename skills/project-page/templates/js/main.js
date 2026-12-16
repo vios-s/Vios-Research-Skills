@@ -8,6 +8,7 @@
 import { t, getLang, toggleLang, onLangChange, applyTranslations } from './i18n.js';
 import { createDeck, decideMode } from './deck.js';
 import { getTheme, onThemeChange, initThemeToggles } from './theme.js';
+import { storeKey } from './store.js';
 
 const html = document.documentElement;
 
@@ -118,21 +119,17 @@ export async function mountAll(deck, scope = document, opts = {}) {
 
 /* ------------------------------------------------------------------------
    Motion toggle (nav and mobile menu). Motion is ON by default; the choice
-   is stored as localStorage motion = reduced and applied by reloading, so
+   is stored as localStorage <prefix>motion = reduced and applied by reloading, so
    every module re-inits cleanly in the chosen state. ?rm is dropped from the
    URL on toggle so the stored choice wins. See references/motion.md.
    ------------------------------------------------------------------------ */
+// A toggle button keeps one fixed label ("Reduce motion") and carries the
+// state in aria-pressed (true = reduced), like the theme toggle; a label that
+// flips with the state would read "Play animations, pressed" under ?rm=1.
+// The icon shows the state: pause while animations play, play when reduced.
 export function syncMotionToggles() {
   const reduced = isReducedMotion();
-  const key = reduced ? 'motion.play' : 'motion.reduce';
-  document.querySelectorAll('[data-motion-toggle]').forEach((b) => {
-    b.setAttribute('aria-pressed', String(reduced));
-    b.setAttribute('data-i18n-attr', `aria-label:${key};title:${key}`);
-    b.setAttribute('aria-label', t(key));
-    b.setAttribute('title', t(key));
-    const txt = b.querySelector('.motion-toggle__text');
-    if (txt) { txt.dataset.i18n = key; txt.textContent = t(key); }
-  });
+  document.querySelectorAll('[data-motion-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(reduced)));
 }
 export function initMotionToggles() {
   syncMotionToggles();
@@ -140,12 +137,12 @@ export function initMotionToggles() {
   document.querySelectorAll('[data-motion-toggle]').forEach((b) => b.addEventListener('click', () => {
     const next = isReducedMotion() ? 'full' : 'reduced';
     try {
-      localStorage.setItem('motion', next); // explicit choice: also ends the first visit hint
+      localStorage.setItem(storeKey('motion'), next); // explicit choice: also ends the first visit hint
     } catch (e) { /* storage blocked: fall back to the URL */ }
     const url = new URL(location.href);
     url.searchParams.delete('rm');
     let stored = null;
-    try { stored = localStorage.getItem('motion'); } catch (e) { /* ignore */ }
+    try { stored = localStorage.getItem(storeKey('motion')); } catch (e) { /* ignore */ }
     if (stored === null) url.searchParams.set('rm', next === 'reduced' ? '1' : '0');
     // Same URL (hash included) would only be a fragment navigation: reload
     if (url.href === location.href) location.reload(); else location.replace(url.href);
@@ -353,6 +350,52 @@ export function initLangToggles() {
    re-measured on boot, resize, font load, language change and any size
    change of the headline. dev/hero-probe.js checks the result.
    ------------------------------------------------------------------------ */
+/* ------------------------------------------------------------------------
+   Photo clearance: .photo-frame[data-clear-text] keeps its photograph
+   transparent over the panel's text (css/base.css). Measures the ink of
+   every text node in the panel (outside the frame) that falls inside the
+   frame, and writes --clear-x / --clear-y relative to the frame: right and
+   bottom edge of that ink plus 24px. No text inside: both 0 (full photo).
+   ------------------------------------------------------------------------ */
+export function initPhotoClearance() {
+  const frames = [...document.querySelectorAll('.photo-frame[data-clear-text]')];
+  if (!frames.length) return;
+  const measure = () => frames.forEach((frame) => {
+    const panel = frame.closest('[data-panel]') || frame.parentElement;
+    const f = frame.getBoundingClientRect();
+    if (!f.width || !f.height) return;
+    let right = -Infinity, bottom = -Infinity;
+    const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.data.trim() && !frame.contains(n) && !n.parentElement.closest('.sr-only') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+    });
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      [...rg.getClientRects()].forEach((b) => {
+        if (!b.width || b.right <= f.left || b.left >= f.right || b.bottom <= f.top || b.top >= f.bottom) return;
+        right = Math.max(right, b.right); bottom = Math.max(bottom, b.bottom);
+      });
+    }
+    const x = right === -Infinity ? 0 : Math.max(0, Math.round(right + 24 - f.left));
+    const y = bottom === -Infinity ? 0 : Math.max(0, Math.round(bottom + 24 - f.top));
+    if (frame.style.getPropertyValue('--clear-x') !== `${x}px`) frame.style.setProperty('--clear-x', `${x}px`);
+    if (frame.style.getPropertyValue('--clear-y') !== `${y}px`) frame.style.setProperty('--clear-y', `${y}px`);
+  });
+  measure();
+  window.addEventListener('resize', measure);
+  onLangChange(measure); // runs after the new strings are in the DOM
+  if (document.fonts) { document.fonts.ready.then(measure); document.fonts.addEventListener?.('loadingdone', measure); }
+  // The text block changes size with the language and the fonts; the frame
+  // with the viewport
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(measure);
+    frames.forEach((fr) => {
+      ro.observe(fr);
+      const panel = fr.closest('[data-panel]');
+      if (panel) panel.querySelectorAll('.panel__inner').forEach((el) => ro.observe(el));
+    });
+  }
+}
+
 export function initHeroMeasure() {
   const panel = document.querySelector('.panel--hero');
   const h1 = panel && panel.querySelector('.hero__title');
@@ -403,6 +446,7 @@ function boot() {
   initLangToggles();
   initThemeToggles();
   initHeroMeasure();
+  initPhotoClearance();
   deck.start();
   mountAll(deck);
   html.classList.add('booted');
