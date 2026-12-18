@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-default="dark" data-site="{{BASE_PATH}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | {{SHORT_TITLE}}</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    /* Same theme resolution as index.html: ?theme=, stored choice, default.
+       Keep data-theme-default, data-theme-lock and the --bg values in step
+       with index.html. This page is served at any depth, so its storage
+       prefix comes from data-site (the base path), which equals the
+       directory index.html derives its prefix from. */
+    (function () {
+      var d = document.documentElement, def = d.getAttribute('data-theme-default') || 'dark';
+      var sp = d.getAttribute('data-site') + ':', lock = d.hasAttribute('data-theme-lock');
+      var t = lock ? null : new URLSearchParams(location.search).get('theme');
+      try { if (!lock && t !== 'light' && t !== 'dark') t = localStorage.getItem(sp + 'theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = def === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'light' ? 'light' : 'dark');
+      d.setAttribute('data-theme', t);
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', t === 'light' ? '#F7F4EE' : '#000000');
+    })();
+  </script>
+  <!-- GitHub Pages serves this file for any missing path, at any depth, so
+       asset links must be absolute to the site root. Replace {{BASE_PATH}}
+       with the path part of the canonical URL ("/" for a custom domain,
+       "/<repository>/" for a project site). -->
+  <link rel="icon" type="image/svg+xml" href="{{BASE_PATH}}assets/favicon.svg">
+  <link rel="stylesheet" href="{{BASE_PATH}}css/tokens.css">
+  <link rel="stylesheet" href="{{BASE_PATH}}css/base.css">
+  <style>
+    .nf { min-height: 100vh; min-height: 100svh; display: grid; align-content: center; gap: var(--space-300); }
+    .nf__mark { width: 40px; height: 40px; }
+    .nf__actions { display: flex; flex-wrap: wrap; gap: var(--space-200); margin-top: var(--space-200); }
+  </style>
+</head>
+<body>
+  <main class="nf container">
+    <svg class="mark nf__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <circle class="mark__ring" cx="16" cy="16" r="9"/>
+      <circle class="mark__dot" cx="22.36" cy="9.64" r="2.6"/>
+    </svg>
+    <p class="caption-4 mono upper text-muted">404 · 页面不存在</p>
+    <h1 class="heading-2">This page <em class="accent">does not exist</em>.</h1>
+    <p class="body-7 text-muted measure">{{PROJECT_TITLE}} lives on the main page.</p>
+    <div class="nf__actions">
+      <a class="btn btn--primary button-md" href="{{BASE_PATH}}">Go to the main page</a>
+      <a class="btn btn--ghost button-md" href="{{BASE_PATH}}?lang=zh" lang="zh-Hans">前往主页（中文）</a>
+    </div>
+  </main>
+</body>
+</html>

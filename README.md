@@ -18,7 +18,7 @@ flowchart TD
     C["💡 Ideation & Hypothesis\nresearch-question-framing · project-idea-pitch"]:::pipe
     D["🔬 Methodology\nmetrics · ablation · code · tools"]:::pipe
     E["✍️ Writing\nresearch-paper-writing · paper-skeleton-lock · paper-rebuttal-helper"]:::pipe
-    F["🔎 Review & Dissemination\ninternal-meta-review · revision-lock-tracker\npre-submission-review · venue-reviewer"]:::pipe
+    F["🔎 Review & Dissemination\ninternal-meta-review · revision-lock-tracker\npre-submission-review · venue-reviewer · project-page"]:::pipe
     G["⚙️ Community & Infrastructure\ngitbook-maintenance · skill-writer"]:::infra
 
     A --> B --> C --> D --> E --> F --> G
@@ -112,7 +112,7 @@ On macOS/Linux the script uses `nvm`; on Windows it uses `winget`. Re-running it
 | **Domain: Causality** | `causal-dag-builder`, `causal-discovery` |
 | **Domain: Computer Vision** | `pytorch-segmentation` |
 | **Writing** | `research-paper-writing`, `paper-skeleton-lock`, `paper-rebuttal-helper` |
-| **Review & Dissemination** | `internal-meta-review`, `revision-lock-tracker`, `pre-submission-review`, `venue-reviewer` |
+| **Review & Dissemination** | `internal-meta-review`, `revision-lock-tracker`, `pre-submission-review`, `venue-reviewer`, `project-page` |
 | **Lab Operations** | `eidf-job`, `theme-meeting-prep` |
 | **Community & Infrastructure** | `gitbook-maintenance`, `skill-writer` |
 

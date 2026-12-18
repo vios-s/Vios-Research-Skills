@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" data-theme-default="dark">
+<head>
+  <!--
+    Project page scaffold (project-page skill). Replace every {{PLACEHOLDER}}.
+    The visible copy lives in js/strings/en.js and zh.js; the English text is
+    repeated here so crawlers and no-JS readers get real text.
+    Panel layouts, one each: hero, centre (question + "In full"), split,
+    wide, stepper, text + photograph, people, references.
+  -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{PROJECT_TITLE}} | {{KIND_OF_WORK}}</title>
+  <meta name="description" content="{{ONE_SENTENCE_DESCRIPTION}}">
+  <!-- Indexing decision (references/seo-and-deploy.md): "index, follow" for a
+       public page, "noindex, nofollow" for a private review link. -->
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="{{AUTHOR_NAME}}">
+  <!-- Theme: set the site default on <html data-theme-default="dark|light|auto">.
+       theme-color is rewritten from --bg when the theme resolves. -->
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="{{CANONICAL_URL}}">
+  <link rel="alternate" hreflang="en" href="{{CANONICAL_URL}}">
+  <link rel="alternate" hreflang="zh-Hans" href="{{CANONICAL_URL}}?lang=zh">
+  <link rel="alternate" hreflang="x-default" href="{{CANONICAL_URL}}">
+  <link rel="sitemap" type="application/xml" href="sitemap.xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{PROJECT_TITLE}}">
+  <meta property="og:url" content="{{CANONICAL_URL}}">
+  <meta property="og:title" content="{{PROJECT_TITLE}}">
+  <meta property="og:description" content="{{ONE_SENTENCE_DESCRIPTION}}">
+  <meta property="og:image" content="{{CANONICAL_URL}}assets/img/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{OG_IMAGE_ALT}}">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{PROJECT_TITLE}}">
+  <meta name="twitter:description" content="{{ONE_SENTENCE_DESCRIPTION}}">
+  <meta name="twitter:image" content="{{CANONICAL_URL}}assets/img/og.png">
+  <meta name="twitter:image:alt" content="{{OG_IMAGE_ALT}}">
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/Newsreader-Variable.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Structured data: only real authors as author; partners are not
+       publisher or funder unless they are. -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "{{CANONICAL_URL}}",
+  "url": "{{CANONICAL_URL}}",
+  "name": "{{PROJECT_TITLE}} | {{KIND_OF_WORK}}",
+  "description": "{{ONE_SENTENCE_DESCRIPTION}}",
+  "inLanguage": ["en", "zh-Hans"],
+  "mainEntity": {
+    "@type": "CreativeWork",
+    "additionalType": "{{KIND_OF_WORK}}",
+    "name": "{{PROJECT_TITLE}}",
+    "headline": "{{PROJECT_TITLE}}",
+    "description": "{{ONE_SENTENCE_DESCRIPTION}}",
+    "inLanguage": ["en", "zh-Hans"],
+    "datePublished": "{{DATE_ISO}}",
+    "author": {
+      "@type": "Person",
+      "name": "{{AUTHOR_NAME}}",
+      "affiliation": { "@type": "Organization", "name": "{{AFFILIATION}}" }
+    },
+    "about": ["{{TOPIC_1}}", "{{TOPIC_2}}"],
+    "encoding": {
+      "@type": "MediaObject",
+      "encodingFormat": "application/pdf",
+      "contentUrl": "{{CANONICAL_URL}}{{CTA_PATH}}",
+      "name": "{{DOCUMENT_NAME}} (PDF)"
+    },
+    "citation": [
+      { "@type": "CreativeWork", "name": "Author et al., “Title of the first reference,” Venue (Year)." }
+    ]
+  }
+}
+  </script>
+
+  <script>
+    /* Runs before first paint: mark JS, pick the language early so Chinese
+       readers never see an English flash, decide deck or flow mode, honour
+       the reduced motion and mode overrides (?rm=0|1, ?mode=deck|flow), and
+       the theme, so the page never flashes the wrong one (?theme=light|dark,
+       then the stored choice, then data-theme-default; auto follows the OS;
+       data-theme-lock on <html> ignores the query and the stored choice,
+       for a single-theme site).
+       Storage keys carry a per-site prefix (data-site, else the page's
+       directory): every project site on one <owner>.github.io shares one
+       localStorage. js/store.js reads the prefix written here. */
+    (function () {
+      var d = document.documentElement, q = new URLSearchParams(location.search), lang = q.get('lang');
+      var sp = (d.getAttribute('data-site') || location.pathname.replace(/[^/]*$/, '')) + ':';
+      d.setAttribute('data-store-prefix', sp);
+      var lock = d.hasAttribute('data-theme-lock');
+      var theme = lock ? null : q.get('theme'), def = d.getAttribute('data-theme-default') || 'dark';
+      try { if (!lock && theme !== 'light' && theme !== 'dark') theme = localStorage.getItem(sp + 'theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') theme = def === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'light' ? 'light' : 'dark');
+      d.setAttribute('data-theme', theme);
+      /* keep in step with --bg in css/tokens.css (js/theme.js re-reads it) */
+      var tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute('content', theme === 'light' ? '#F7F4EE' : '#000000');
+      try { if (lang !== 'en' && lang !== 'zh') lang = localStorage.getItem(sp + 'lang'); } catch (e) {}
+      d.classList.remove('no-js'); d.classList.add('js');
+      if (lang === 'zh') { d.lang = 'zh-Hans'; d.classList.add('i18n-pending'); }
+      var rm = q.get('rm');
+      /* Motion is ON by default, whatever the OS setting, because the
+         animations carry the explanation. Only ?rm=1 or a stored choice
+         (localStorage <prefix>motion = reduced, set by the nav toggle) reduces it;
+         ?rm=0 clears the choice. If the OS asks for reduced motion and the
+         reader has not chosen, the toggle is highlighted (motion-hint). */
+      var stored = null;
+      try { if (rm === '0') localStorage.removeItem(sp + 'motion'); stored = localStorage.getItem(sp + 'motion'); } catch (e) {}
+      if (rm === '1' || (rm !== '0' && stored === 'reduced')) d.classList.add('reduced-motion');
+      else if (stored === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion-hint');
+      var mode = q.get('mode');
+      if (mode !== 'deck' && mode !== 'flow') mode = (innerWidth >= 768 && innerHeight >= 560) ? 'deck' : 'flow';
+      d.classList.add(mode === 'deck' ? 'is-deck' : 'is-flow');
+      /* Per-theme photographs: an <img class="photo"> carries data-src-dark
+         and data-src-light and no src, so the browser never requests the
+         other theme's file (a src in the markup is fetched by the preload
+         scanner before any script runs). pickThemeImages() sets src: inline
+         right after the hero image, and at the end of <body> for the rest;
+         js/theme.js swaps it when the reader toggles. A <noscript> copy with
+         the dark file serves readers without JavaScript. */
+      window.pickThemeImages = function (root) {
+        var light = d.getAttribute('data-theme') === 'light';
+        (root || document).querySelectorAll('img[data-src-dark]:not([src])').forEach(function (i) {
+          i.setAttribute('src', (light && i.getAttribute('data-src-light')) || i.getAttribute('data-src-dark'));
+        });
+      };
+      /* If main.js never boots, fall back to the plain scrolling document */
+      setTimeout(function () { if (!d.classList.contains('booted')) { d.classList.remove('is-deck', 'i18n-pending'); d.classList.add('is-flow', 'no-boot'); } }, 3000);
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <!-- One stylesheet per viz module -->
+  <link rel="stylesheet" href="css/viz/example-steps.css">
+
+  <!-- GSAP core and Observer (UMD builds, fetched by tools/fetch-deps.py) -->
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/Observer.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link button-sm" href="#main" data-i18n="a11y.skip">Skip to content</a>
+
+  <!-- ================= Navigation ================= -->
+  <header class="site-nav" data-nav>
+    <nav class="nav" data-i18n-attr="aria-label:nav.label" aria-label="Primary">
+      <a class="nav__brand" href="#top" data-i18n-attr="aria-label:nav.home" aria-label="Back to top">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <circle class="mark__ring" cx="16" cy="16" r="9"/>
+          <g class="mark__orbit"><circle class="mark__dot" cx="16" cy="7" r="2.6"/></g>
+        </svg>
+        <span class="nav__brand-text title-4" data-i18n="nav.brand">{{SHORT_TITLE}}</span>
+      </a>
+      <ul class="nav__links" role="list">
+        <li><a class="nav__link title-4" href="#question" data-nav-link="question" data-i18n="nav.question">Question</a></li>
+        <li><a class="nav__link title-4" href="#idea" data-nav-link="idea" data-i18n="nav.idea">Idea</a></li>
+        <li><a class="nav__link title-4" href="#system" data-nav-link="system" data-i18n="nav.system">System</a></li>
+        <li><a class="nav__link title-4" href="#stages" data-nav-link="stages" data-i18n="nav.stages">Plan</a></li>
+        <li><a class="nav__link title-4" href="#people" data-nav-link="people" data-i18n="nav.people">People</a></li>
+      </ul>
+      <div class="nav__actions">
+        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" data-i18n-attr="aria-label:motion.reduce;title:motion.reduce" aria-label="Reduce motion" title="Reduce motion">
+          <svg class="motion-toggle__icon motion-toggle__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg>
+          <svg class="motion-toggle__icon motion-toggle__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 8 6.5Z"/></svg>
+        </button>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" data-i18n-attr="aria-label:theme.light;title:theme.light" aria-label="Light theme" title="Light theme">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6Z"/></svg>
+        </button>
+        <button class="lang-toggle caption-4 mono" type="button" data-lang-toggle data-i18n-attr="aria-label:nav.langLabel" aria-label="Language: English. Switch to Simplified Chinese">
+          <span data-lang-opt="en">EN</span><span class="lang-toggle__sep" aria-hidden="true" data-contrast="by-design">/</span><span data-lang-opt="zh" lang="zh-Hans">中文</span>
+        </button>
+        <a class="btn btn--primary nav__cta button-sm" href="{{CTA_PATH}}" target="_blank" rel="noopener" data-i18n-attr="aria-label:cta.primaryAria" aria-label="Read the full document (PDF, opens in a new tab)">
+          <span data-i18n="cta.primary">Read the full document (PDF)</span>
+        </a>
+        <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle aria-label="Open menu">
+          <span class="nav__toggle-line" aria-hidden="true"></span>
+          <span class="nav__toggle-line" aria-hidden="true"></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="mobile-menu" id="mobile-menu" data-menu inert aria-hidden="true">
+    <div class="mobile-menu__inner container">
+      <ul class="mobile-menu__links" role="list">
+        <li><a class="mobile-menu__link heading-4" href="#question" data-nav-link="question" data-i18n="nav.question">Question</a></li>
+        <li><a class="mobile-menu__link heading-4" href="#idea" data-nav-link="idea" data-i18n="nav.idea">Idea</a></li>
+        <li><a class="mobile-menu__link heading-4" href="#system" data-nav-link="system" data-i18n="nav.system">System</a></li>
+        <li><a class="mobile-menu__link heading-4" href="#stages" data-nav-link="stages" data-i18n="nav.stages">Plan</a></li>
+        <li><a class="mobile-menu__link heading-4" href="#people" data-nav-link="people" data-i18n="nav.people">People</a></li>
+      </ul>
+      <div class="mobile-menu__foot">
+        <button class="motion-toggle motion-toggle--labelled" type="button" data-motion-toggle aria-pressed="false" data-i18n-attr="aria-label:motion.reduce;title:motion.reduce" aria-label="Reduce motion" title="Reduce motion">
+          <svg class="motion-toggle__icon motion-toggle__icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="6" width="3" height="12" rx="1"/><rect x="14" y="6" width="3" height="12" rx="1"/></svg>
+          <svg class="motion-toggle__icon motion-toggle__icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 8 6.5Z"/></svg>
+          <span class="caption-4 mono motion-toggle__text" data-i18n="motion.reduce">Reduce motion</span>
+        </button>
+        <button class="theme-toggle theme-toggle--labelled" type="button" data-theme-toggle aria-pressed="false">
+          <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+          <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6Z"/></svg>
+          <span class="caption-4 mono" data-i18n="theme.light">Light theme</span>
+        </button>
+        <a class="btn btn--primary button-md" href="{{CTA_PATH}}" target="_blank" rel="noopener" data-i18n-attr="aria-label:cta.primaryAria" aria-label="Read the full document (PDF, opens in a new tab)">
+          <span data-i18n="cta.primary">Read the full document (PDF)</span>
+          <svg class="btn__icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M200 64v104a8 8 0 0 1-16 0V83.31L69.66 197.66a8 8 0 0 1-11.32-11.32L172.69 72H88a8 8 0 0 1 0-16h104a8 8 0 0 1 8 8Z"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress rail and step indicator (deck mode only; built by js/deck.js) -->
+  <nav class="rail" data-rail data-i18n-attr="aria-label:rail.label" aria-label="Panels" hidden>
+    <ol class="rail__list" role="list" data-rail-list></ol>
+    <p class="rail__now caption-4 mono" aria-live="polite"><span class="rail__name" data-rail-name></span><span class="rail__step" data-rail-step></span></p>
+  </nav>
+
+  <!--
+    PANEL CHECKLIST (copy for a new panel):
+      <section id="..." class="panel panel--<layout>" data-panel
+               data-nav-group="<nav link>" data-name-key="panel.<id>"
+               aria-labelledby="<id>-title">
+      exactly one h2 with data-panel-title per panel (one h1 on the page);
+      data-enter on the items that should rise in on entry;
+      a .sr-only text summary next to every diagram (crawlable text);
+      data-i18n / data-i18n-html keys that exist in BOTH string files.
+  -->
+  <main id="main" class="deck" data-deck tabindex="-1">
+
+    <!-- 01 ================= Hero with photograph ================= -->
+    <section id="top" class="panel panel--hero" data-panel data-nav-group="top" data-name-key="panel.top" aria-labelledby="hero-title">
+      <!-- On wide screens the photograph sits below the headline and right of the text column; its box starts 16px above the headline's bottom under a fully clear fade, so data-photo-overlay="by-design" tells dev/audit.js that box overlap is intended. dev/hero-probe.js measures the real clearance; data-subject (x0,y0,x1,y1 as fractions of the image) marks the part of the picture that must stay in view, so update it with the image. -->
+      <div class="hero__media photo-frame" data-photo-overlay="by-design"><img class="photo" width="1600" height="900" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" data-subject="0.54,0.42,0.69,0.68" alt="Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated" data-i18n-attr="alt:img.hero" fetchpriority="high" onerror="this.remove()"><script>pickThemeImages(document.currentScript.parentNode)</script><noscript><img class="photo" width="1600" height="900" src="assets/img/placeholder.svg" alt="Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated" onerror="this.remove()"></noscript></div>
+
+      <div class="panel__inner container hero__inner">
+        <p class="hero__eyebrow caption-4 mono upper text-muted" data-enter data-i18n="hero.eyebrow">{{KIND_OF_WORK}} · {{STATUS}} · {{DATE}}</p>
+        <h1 id="hero-title" class="hero__title display-1" data-enter data-panel-title>
+          <span class="hero__line" data-i18n="hero.title1">A heading in two short lines,</span>
+          <span class="hero__line" data-i18n-html="hero.title2">with one <em class="accent">accent phrase</em></span>
+        </h1>
+        <p class="hero__sub body-7 text-muted" data-enter data-i18n="hero.sub">One sentence a newcomer could repeat: what this is and who it is for. Add a second only if it names who is involved.</p>
+        <div class="hero__actions" data-enter>
+          <a class="btn btn--primary button-md" href="{{CTA_PATH}}" target="_blank" rel="noopener" data-i18n-attr="aria-label:cta.primaryAria" aria-label="Read the full document (PDF, opens in a new tab)">
+            <span data-i18n="cta.primary">Read the full document (PDF)</span>
+            <svg class="btn__icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M200 64v104a8 8 0 0 1-16 0V83.31L69.66 197.66a8 8 0 0 1-11.32-11.32L172.69 72H88a8 8 0 0 1 0-16h104a8 8 0 0 1 8 8Z"/></svg>
+          </a>
+        </div>
+        <p class="hero__byline caption-2 text-faint" data-enter data-i18n="hero.byline">{{AUTHOR_NAME}}, {{AFFILIATION}}.</p>
+      </div>
+
+      <a class="scroll-cue caption-4 mono upper" href="#question">
+        <span class="scroll-cue__line" aria-hidden="true"></span>
+        <span class="scroll-cue__deck" data-i18n="hero.hint">Scroll or press ↓</span>
+        <span class="scroll-cue__flow" data-i18n="hero.scroll">Scroll</span>
+      </a>
+    </section>
+
+    <!-- 02 ================= Centre: the question, plain then "In full" ================= -->
+    <section id="question" class="panel panel--center panel--rq" data-panel data-nav-group="question" data-name-key="panel.question" aria-labelledby="question-title">
+      <div class="panel-photo panel-photo--rq photo-frame" data-photo-overlay="by-design" data-clear-text><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph for the question panel" data-i18n-attr="alt:img.question" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder.svg" alt="Placeholder photograph for the question panel" onerror="this.remove()"></noscript></div>
+      <div class="panel__inner container">
+        <div class="section-label caption-4 mono upper" data-enter><span class="section-label__index" aria-hidden="true">02</span><span class="eyebrow" data-i18n="question.eyebrow">The question</span><span class="section-label__rule" aria-hidden="true"></span></div>
+        <!-- data-tagline: words light up one by one when the panel is entered -->
+        <h2 id="question-title" class="tagline__text display-1" data-panel-title data-tagline data-i18n-html="question.text">Open with the question your reader <em class="accent">already asks</em>.</h2>
+        <div class="tagline__full" data-enter>
+          <p class="caption-4 mono upper text-faint" data-i18n="question.fullLabel">In full</p>
+          <p class="body-3 text-muted" data-i18n="question.full">The precise, formal statement goes here in small type, under the plain one. Readers who want rigour find it; nobody else is stopped by it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 ================= Split: text + diagram (3 steps) ================= -->
+    <section id="idea" class="panel panel--split" data-panel data-nav-group="idea" data-name-key="panel.idea" aria-labelledby="idea-title">
+      <div class="panel__inner container">
+        <div class="panel__text">
+          <div class="section-label caption-4 mono upper" data-enter><span class="section-label__index" aria-hidden="true">03</span><span class="eyebrow" data-i18n="idea.eyebrow">Split panel</span><span class="section-label__rule" aria-hidden="true"></span></div>
+          <h2 id="idea-title" class="panel-title heading-3" data-enter data-panel-title data-i18n-html="idea.heading">One idea per panel, shown <em class="accent">one step at a time</em>.</h2>
+          <p class="body-7 text-muted" data-enter data-i18n="idea.body">At most two short sentences. The diagram beside them carries the explanation.</p>
+          <p class="sr-only" data-i18n="idea.summary">Text summary of the diagram for search engines and screen readers: what it shows at its final step, in two or three sentences.</p>
+        </div>
+        <div class="panel__media"><div class="viz" data-viz="example-steps"></div></div>
+      </div>
+    </section>
+
+    <!-- 04 ================= Wide: diagram across the panel ================= -->
+    <section id="system" class="panel panel--wide" data-panel data-nav-group="system" data-name-key="panel.system" aria-labelledby="system-title">
+      <div class="panel__inner container container--wide">
+        <header class="panel__head">
+          <div class="panel__head-main">
+            <div class="section-label caption-4 mono upper" data-enter><span class="section-label__index" aria-hidden="true">04</span><span class="eyebrow" data-i18n="system.eyebrow">Wide panel</span><span class="section-label__rule" aria-hidden="true"></span></div>
+            <h2 id="system-title" class="panel-title heading-3" data-enter data-panel-title data-i18n-html="system.heading">A wide diagram for <em class="accent">the whole system</em></h2>
+          </div>
+          <p class="body-6 text-muted panel__head-lede" data-enter data-i18n="system.lede">A one sentence lede naming what the diagram builds up.</p>
+          <p class="sr-only" data-i18n="system.summary">Text summary of the wide diagram: every part it names and how they connect, in plain sentences.</p>
+        </header>
+        <div class="panel__media"><div class="viz" data-viz="example-steps"></div></div>
+        <!-- data-show-on-last: appears when the panel reaches its last step -->
+        <ul class="chips" role="list" data-show-on-last>
+          <li class="chip caption-1"><span class="chip__dot" aria-hidden="true"></span><span data-i18n="system.chip1">Principle one in five words</span></li>
+          <li class="chip caption-1"><span class="chip__dot" aria-hidden="true"></span><span data-i18n="system.chip2">Principle two in five words</span></li>
+          <li class="chip caption-1"><span class="chip__dot chip__dot--accent" aria-hidden="true"></span><span data-i18n="system.chip3">Shown on the last step</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 05 ================= Stepper: one stage highlighted per step ================= -->
+    <section id="stages" class="panel panel--stack panel--eval" data-panel data-nav-group="stages" data-name-key="panel.stages" aria-labelledby="stages-title">
+      <div class="panel__inner container">
+        <header class="panel__head-stack">
+          <div class="section-label caption-4 mono upper" data-enter><span class="section-label__index" aria-hidden="true">05</span><span class="eyebrow" data-i18n="stages.eyebrow">Stepper panel</span><span class="section-label__rule" aria-hidden="true"></span></div>
+          <h2 id="stages-title" class="panel-title heading-2" data-enter data-panel-title data-i18n-html="stages.heading">A stepper for <em class="accent">stages or phases</em></h2>
+        </header>
+        <div class="strip-photo photo-frame" data-enter><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph strip above the stages" data-i18n-attr="alt:img.stages" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder.svg" alt="Placeholder photograph strip above the stages" onerror="this.remove()"></noscript></div>
+        <ol class="stages" role="list" data-stages data-enter>
+          <li class="stage" data-stage="0">
+            <div class="stage__marker" aria-hidden="true"><span class="stage__dot"></span></div>
+            <p class="stage__num caption-4 mono">01</p>
+            <h3 class="stage__name heading-5" data-i18n="stages.s1.name">1. First stage</h3>
+            <dl class="stage__cols">
+              <div class="stage__col"><dt class="caption-4 mono upper text-faint" data-i18n="stages.colDo">What would happen</dt><dd class="body-6 text" data-i18n="stages.s1.do">One sentence on what happens in this stage.</dd></div>
+              <div class="stage__col"><dt class="caption-4 mono upper text-faint" data-i18n="stages.colCheck">What we would check</dt><dd class="body-6 text-muted" data-i18n="stages.s1.check">One sentence on how its success is judged.</dd></div>
+            </dl>
+          </li>
+          <li class="stage" data-stage="1">
+            <div class="stage__marker" aria-hidden="true"><span class="stage__dot"></span></div>
+            <p class="stage__num caption-4 mono">02</p>
+            <h3 class="stage__name heading-5" data-i18n="stages.s2.name">2. Second stage</h3>
+            <dl class="stage__cols">
+              <div class="stage__col"><dt class="caption-4 mono upper text-faint" data-i18n="stages.colDo">What would happen</dt><dd class="body-6 text" data-i18n="stages.s2.do">Each reader step highlights one stage. All stay visible.</dd></div>
+              <div class="stage__col"><dt class="caption-4 mono upper text-faint" data-i18n="stages.colCheck">What we would check</dt><dd class="body-6 text-muted" data-i18n="stages.s2.check">Use conditional voice for work not yet done.</dd></div>
+            </dl>
+          </li>
+          <li class="stage" data-stage="2">
+            <div class="stage__marker" aria-hidden="true"><span class="stage__dot"></span></div>
+            <p class="stage__num caption-4 mono">03</p>
+            <h3 class="stage__name heading-5" data-i18n="stages.s3.name">3. Third stage</h3>
+            <dl class="stage__cols">
+              <div class="stage__col"><dt class="caption-4 mono upper text-faint" data-i18n="stages.colDo">What would happen</dt><dd class="body-6 text" data-i18n="stages.s3.do">Keep the three stages parallel in length and grammar.</dd></div>
+              <div class="stage__col"><dt class="caption-4 mono upper text-faint" data-i18n="stages.colCheck">What we would check</dt><dd class="body-6 text-muted" data-i18n="stages.s3.check">Only numbers that appear in the source document.</dd></div>
+            </dl>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 06 ================= Text + photograph ================= -->
+    <section id="outputs" class="panel panel--media panel--media-right" data-panel data-nav-group="stages" data-name-key="panel.outputs" aria-labelledby="outputs-title">
+      <div class="panel__inner container">
+        <div class="media-col__text">
+          <header class="panel__head-stack">
+            <div class="section-label caption-4 mono upper" data-enter><span class="section-label__index" aria-hidden="true">06</span><span class="eyebrow" data-i18n="outputs.eyebrow">Text and photograph</span><span class="section-label__rule" aria-hidden="true"></span></div>
+            <h2 id="outputs-title" class="panel-title heading-2" data-enter data-panel-title data-i18n-html="outputs.heading">Text beside a photograph at <em class="accent">full strength</em></h2>
+            <p class="body-3 text-muted measure" data-enter data-i18n="outputs.lede">The photograph has its own column. It never sits faded behind the text.</p>
+          </header>
+          <div class="media-col__list">
+            <p class="caption-4 mono upper text-faint rows__label" data-enter><span data-i18n="outputs.colUse">What a reader could do with it</span></p>
+            <ol class="rows" role="list">
+              <li class="row" data-enter>
+                <span class="row__index caption-4 mono text-faint" aria-hidden="true">01</span>
+                <h3 class="row__title title-2" data-i18n="outputs.o1.title">Output name in four words</h3>
+                <p class="row__body body-6 text-muted" data-i18n="outputs.o1.body">What a reader could do with it, in one sentence.</p>
+              </li>
+              <li class="row" data-enter>
+                <span class="row__index caption-4 mono text-faint" aria-hidden="true">02</span>
+                <h3 class="row__title title-2" data-i18n="outputs.o2.title">Second output name</h3>
+                <p class="row__body body-6 text-muted" data-i18n="outputs.o2.body">Parallel rows read faster than paragraphs.</p>
+              </li>
+              <li class="row" data-enter>
+                <span class="row__index caption-4 mono text-faint" aria-hidden="true">03</span>
+                <h3 class="row__title title-2" data-i18n="outputs.o3.title">Third output name</h3>
+                <p class="row__body body-6 text-muted" data-i18n="outputs.o3.body">Three rows is a good maximum for one panel.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+        <div class="media-col__photo photo-frame" data-enter><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph beside the outputs" data-i18n-attr="alt:img.outputs" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder.svg" alt="Placeholder photograph beside the outputs" onerror="this.remove()"></noscript></div>
+      </div>
+    </section>
+
+    <!-- 07 ================= People + final call to action ================= -->
+    <section id="people" class="panel panel--collab" data-panel data-nav-group="people" data-name-key="panel.people" aria-labelledby="people-title">
+      <div class="panel-photo panel-photo--closing photo-frame"><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph across the lower half of the people panel" data-i18n-attr="alt:img.closing" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder.svg" alt="Placeholder photograph across the lower half of the people panel" onerror="this.remove()"></noscript></div>
+      <div class="panel__inner container">
+        <div class="collab__main">
+          <div class="section-label caption-4 mono upper" data-enter aria-hidden="true"><span class="section-label__index">07</span><span class="section-label__rule"></span></div>
+          <h2 id="people-title" class="panel-title heading-2" data-enter data-panel-title data-i18n-html="people.heading">Who is <em class="accent">involved</em></h2>
+          <div class="collab__next" data-enter>
+            <p class="caption-4 mono upper text-accent" data-i18n="people.nextEyebrow">Next step</p>
+            <p class="title-1 text" data-i18n="people.next1">The one thing you want the reader to do next, in one sentence.</p>
+            <p class="body-6 text-muted" data-i18n="people.next2">A second sentence for conditions or credit, if needed.</p>
+          </div>
+          <div class="collab__actions" data-enter>
+            <a class="btn btn--primary button-md" href="{{CTA_PATH}}" target="_blank" rel="noopener" data-i18n-attr="aria-label:cta.primaryAria" aria-label="Read the full document (PDF, opens in a new tab)">
+              <span data-i18n="cta.primary">Read the full document (PDF)</span>
+              <svg class="btn__icon" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path d="M200 64v104a8 8 0 0 1-16 0V83.31L69.66 197.66a8 8 0 0 1-11.32-11.32L172.69 72H88a8 8 0 0 1 0-16h104a8 8 0 0 1 8 8Z"/></svg>
+            </a>
+            <p class="caption-5 mono text-faint" data-i18n="cta.meta">{{PAGE_COUNT}} pages · PDF</p>
+          </div>
+        </div>
+        <ul class="roles" role="list">
+          <li class="role" data-enter>
+            <h3 class="role__name heading-6">{{AUTHOR_NAME}}</h3>
+            <p class="role__affil caption-2 text-muted" data-i18n="people.r1.affil">{{AFFILIATION}}</p>
+            <p class="role__text body-6 text-muted" data-i18n="people.r1.text">Their role in this work, in one sentence.</p>
+          </li>
+          <li class="role" data-enter>
+            <h3 class="role__name heading-6">{{PERSON_2}}</h3>
+            <p class="role__affil caption-2 text-muted" data-i18n="people.r2.affil">{{AFFILIATION_2}}</p>
+            <p class="role__text body-6 text-muted" data-i18n="people.r2.text">Credit what they already have before what is new.</p>
+          </li>
+          <li class="role" data-enter>
+            <h3 class="role__name heading-6">{{PERSON_3}}</h3>
+            <p class="role__affil caption-2 text-muted" data-i18n="people.r3.affil">{{AFFILIATION_3}}</p>
+            <p class="role__text body-6 text-muted" data-i18n="people.r3.text">Names in text only: no logos or crests without permission.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 08 ================= References + footer ================= -->
+    <section id="references" class="panel panel--refs" data-panel data-nav-group="people" data-name-key="panel.references" aria-labelledby="references-title">
+      <div class="panel__inner container">
+        <div class="refs-wrap">
+          <div class="refs-head" data-enter>
+            <div class="section-label caption-4 mono upper" aria-hidden="true"><span class="section-label__index">08</span><span class="section-label__rule"></span></div>
+            <h2 id="references-title" class="heading-4" data-panel-title data-i18n="refs.heading">References</h2>
+          </div>
+          <ol class="refs" role="list" data-enter>
+            <li id="ref-1" class="ref body-6"><span class="ref__n mono" aria-hidden="true">1</span><span data-i18n="refs.r1">Author et al., “Title of the first reference,” Venue (Year).</span></li>
+            <li id="ref-2" class="ref body-6"><span class="ref__n mono" aria-hidden="true">2</span><span data-i18n="refs.r2">Author et al., “Title of the second reference,” Venue (Year).</span></li>
+            <li id="ref-3" class="ref body-6"><span class="ref__n mono" aria-hidden="true">3</span><span data-i18n="refs.r3">Author et al., “Title of the third reference,” Venue (Year).</span></li>
+          </ol>
+        </div>
+
+        <footer class="site-footer" data-enter>
+          <div class="site-footer__brand">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <circle class="mark__ring" cx="16" cy="16" r="9"/>
+              <circle class="mark__dot" cx="22.36" cy="9.64" r="2.6"/>
+            </svg>
+            <p class="caption-5 text-faint site-footer__disclaimer" data-i18n="footer.disclaimer">{{KIND_OF_WORK}}, {{DATE}}. One line on what this page is not, for example not an official page of a partner institution.</p>
+          </div>
+          <div class="site-footer__links">
+            <button class="lang-toggle caption-4 mono" type="button" data-lang-toggle data-i18n-attr="aria-label:nav.langLabel" aria-label="Language: English. Switch to Simplified Chinese">
+              <span data-lang-opt="en">EN</span><span class="lang-toggle__sep" aria-hidden="true" data-contrast="by-design">/</span><span data-lang-opt="zh" lang="zh-Hans">中文</span>
+            </button>
+            <a class="link caption-4 mono upper" href="#top" data-i18n="footer.top">Back to top</a>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+  <!-- Every other per-theme photograph gets its src here (see pickThemeImages in <head>) -->
+  <script>pickThemeImages()</script>
+</body>
+</html>
