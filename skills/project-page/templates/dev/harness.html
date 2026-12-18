@@ -20,7 +20,10 @@
 
     Mini deck: wheel, arrow keys, PageUp/PageDown, Space and swipes step
     through the viz's steps, using the real deck controller (js/deck.js).
-    window.deck and window.__harness are exposed for scripted checks.
+    In flow mode the caption strip (js/flow-steps.js) drives the steps; the
+    toolbar's prev / next move that strip.
+    window.deck, window.__harness and window.__flowSteps.get(panelId) are
+    exposed for scripted checks.
   -->
   <script>
     (function () {
@@ -32,9 +35,9 @@
       var theme = q.get('theme');
       try { if (theme !== 'light' && theme !== 'dark') theme = localStorage.getItem(sp + 'theme'); } catch (e) {}
       /* no query and no stored choice: data-theme-default of index.html is
-         applied once it has been read (dark until then) */
+         applied once it has been read (light until then) */
       if (theme !== 'light' && theme !== 'dark') d.setAttribute('data-theme-unset', '');
-      d.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+      d.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
       if (lang !== 'en' && lang !== 'zh') { try { lang = localStorage.getItem(sp + 'lang'); } catch (e) {} }
       d.classList.remove('no-js'); d.classList.add('js');
       if (lang === 'zh') d.lang = 'zh-Hans';
@@ -153,9 +156,9 @@
     if (doc) {
       const di = doc.documentElement;
       if (di.hasAttribute('data-theme-lock')) html.setAttribute('data-theme-lock', '');
-      const def = di.getAttribute('data-theme-default') || 'dark';
+      const def = di.getAttribute('data-theme-default') || 'light';
       if (html.hasAttribute('data-theme-unset') || html.hasAttribute('data-theme-lock')) {
-        const t0 = def === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'light' ? 'light' : 'dark');
+        const t0 = def === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'dark' ? 'dark' : 'light');
         html.removeAttribute('data-theme-lock'); setTheme(t0, { persist: false });
         if (di.hasAttribute('data-theme-lock')) html.setAttribute('data-theme-lock', '');
       }
@@ -224,6 +227,8 @@
     const count = $('[data-h-count]');
     const showCount = () => { const p = deck.panel; count.textContent = p ? `${deck.step + 1} / ${p.steps}` : '–'; showSize(); };
     window.addEventListener('deck:change', showCount);
+    // Flow mode: the counter follows the swipe strip (js/flow-steps.js)
+    window.addEventListener('flowsteps:change', (e) => { count.textContent = `${e.detail.index + 1} / ${e.detail.count}`; });
     $('[data-h-prev]').addEventListener('click', () => deck.prev());
     $('[data-h-next]').addEventListener('click', () => deck.next());
     $('[data-h-replay]').addEventListener('click', () => deck.replay());

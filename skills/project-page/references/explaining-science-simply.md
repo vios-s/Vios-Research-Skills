@@ -69,7 +69,8 @@ Simplification must never become exaggeration. Use all of these:
 - **"Illustration" labels** on every schematic figure and every figure with example data, in the figure itself, not in a footnote.
 - **Only numbers from the source.** List them in the brief; anything else is removed in review. No invented percentages, scores, timelines, partners or quotes.
 - **No result-shaped graphics without results.** A bar chart with bars of different heights implies outcomes, even unlabelled. Show designs and mechanisms instead (lanes, stacks, flows).
-- **A provenance line in the footer:** what the page is, its date, what it is not (for example, not an official page of a partner).
+
+These live in the figure and in the wording. They are not fine print: do not add a source, run or commit line under a figure, or a disclaimer in the footer ("not an official page of ..."), unless the user asks for one. A page that hedges under every figure reads as defensive, and readers skip it anyway.
 
 ### 10. The test: could a researcher from the neighbouring field retell each panel in one sentence after ten seconds?
 

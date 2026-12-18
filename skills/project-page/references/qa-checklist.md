@@ -13,11 +13,11 @@ Deck mode at each of these, flow mode at the phone size. The full matrix is view
 | 1536 x 864 | common Windows laptop at 125 percent scaling |
 | 1920 x 1080 | desktop monitor: centred content versus edge-bleeding images collide here |
 | 2560 x 1440 | large monitor: root font steps up, columns widen |
-| 390 x 844 | phone, flow mode: no horizontal overflow, every diagram in its final state |
+| 390 x 844 | phone, flow mode: no horizontal overflow; heading, figure and the current caption close to one screen; every step reached through the swipe strip |
 
 The source page was tested only at the first two sizes before launch; at 1920 wide the hero headline ran over the photograph, because the content was centred while the photograph was pinned to the viewport's right edge. Anything positioned against the viewport edge while the content column is centred must be tested at 1536, 1920 and 2560; above the container width the two drift apart.
 
-Also check: a tablet in deck mode (1024 x 768), a short laptop window (1280 x 600, deck panels step type down), and `?mode=flow` on desktop.
+Also check: a tablet in deck mode (1024 x 768), a short laptop window (1280 x 600, deck panels step type down), `?mode=flow` on desktop, and two more phone sizes in flow mode (360 x 740, 414 x 896).
 
 ## Both themes
 
@@ -27,7 +27,8 @@ Every check that looks at colour or images runs in both themes: the audit (contr
 - [ ] The toggle switches every colour, the meta `theme-color`, and every image with `data-src-light`, without resetting the step or the language; `aria-pressed` follows and the label stays fixed.
 - [ ] On a light visit the network panel shows no request for a dark photograph (per-theme images have no `src` in the markup; see `image-generation.md`), in deck and in flow mode.
 - [ ] The choice persists across a reload and a deep link; `?theme=` overrides it while it stays in the URL, without being stored; pressing the toggle stores the choice and drops `?theme` from the URL.
-- [ ] With `data-theme-default="auto"` and no stored choice, the page follows the operating system and changes live when it does.
+- [ ] A first visit with no stored choice and no `?theme=` shows the light theme (`data-theme-default="light"` in `index.html` and `404.html`), with JavaScript on and off.
+- [ ] If the brief chose `data-theme-default="auto"`: with no stored choice, the page follows the operating system and changes live when it does.
 - [ ] Masked photographs meet the page background without a visible rectangle in either theme (per-theme images or framed images, see `visual-system.md`).
 - [ ] A single-theme site carries `data-theme-lock` and no toggle: `?theme=` and a stored choice from another site on the same origin are ignored.
 - [ ] Storage keys carry the site prefix (`data-store-prefix` on `<html>`): every project site under one `<owner>.github.io` shares one `localStorage`, so a bare `theme`, `lang` or `motion` key leaks between sites.
@@ -87,7 +88,8 @@ If a fix is needed, prefer moving the image below the headline and cropping its 
 - [ ] Language toggle: every visible string switches, including inside diagrams, without resetting the step.
 - [ ] Motion toggle: reloads into reduced motion and back; `?rm=1` and `?rm=0` work; the stored choice persists.
 - [ ] Reduced motion: every step shows its settled state; no travel, no loops.
-- [ ] Flow mode: panels stack, diagrams show their final state with all captions; no horizontal scroll at 390px.
+- [ ] Flow mode: panels stack; no horizontal scroll at 390px (`document.documentElement.scrollWidth === clientWidth`).
+- [ ] Flow mode, every panel with more than one step, in both languages: the figure starts at step 0; swiping the caption strip forwards and backwards, tapping each dot and both arrows, and arrow keys on the focused strip all land on the right step (`__flowSteps.get('<panel id>')` gives `{ index, step, count }`); the figure's height is the same at every step (`max(300px, min(460px, 56svh))`); a swipe interrupted midway settles on one card; switching language keeps the step; scrolling the page with a finger on the strip still works.
 - [ ] JavaScript disabled: a readable scrolling document.
 - [ ] Every animation watched in a visible, focused browser window (see `motion.md`). The reviewer's own look is the acceptance test; any agent report that says "could not watch real motion" lists the first places to look.
 - [ ] Reduced motion tested on purpose, and the default checked on a machine or session that reports `prefers-reduced-motion` without the reader choosing it (remote desktop, managed Windows): the page follows the agreed motion policy and the toggle is visible.
@@ -95,6 +97,10 @@ If a fix is needed, prefer moving the image below the headline and cropping its 
 
 ## Content
 
+- [ ] The page has its own look: palette, typefaces and heading accent match section 4 of the brief, and none of the scaffold's defaults (warm paper, amber, Newsreader italics) is left by accident.
+- [ ] Humanizer pass done on the English and on the Chinese; the Chinese reads as written in Chinese (read it aloud without the English beside it), and plain things have plain names.
+- [ ] No fine print the brief did not ask for: no source, run or commit line under a figure, no disclaimer in the footer.
+- [ ] Logos: official files, transparent background (check on both page colours), no watermark, not recoloured; a light plate behind them in the dark theme.
 - [ ] Every number appears in the source document (check against the list in the brief).
 - [ ] Unbuilt work in conditional voice; every schematic figure labelled "Illustration".
 - [ ] Words of position (above, below, next, higher) match the diagrams in both languages.

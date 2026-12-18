@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js" data-theme-default="dark">
+<html lang="en" class="no-js" data-theme-default="light">
 <head>
   <!--
     Project page scaffold (project-page skill). Replace every {{PLACEHOLDER}}.
@@ -16,10 +16,12 @@
        public page, "noindex, nofollow" for a private review link. -->
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="{{AUTHOR_NAME}}">
-  <!-- Theme: set the site default on <html data-theme-default="dark|light|auto">.
-       theme-color is rewritten from --bg when the theme resolves. -->
-  <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark light">
+  <!-- Theme: the site default is light; dark is the reader's option (nav
+       toggle, ?theme=dark). Change it on <html data-theme-default="light|dark|auto">
+       only when the brief says so. theme-color is rewritten from --bg when
+       the theme resolves. -->
+  <meta name="theme-color" content="#F7F4EE">
+  <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="{{CANONICAL_URL}}">
   <link rel="alternate" hreflang="en" href="{{CANONICAL_URL}}">
   <link rel="alternate" hreflang="zh-Hans" href="{{CANONICAL_URL}}?lang=zh">
@@ -103,9 +105,9 @@
       var sp = (d.getAttribute('data-site') || location.pathname.replace(/[^/]*$/, '')) + ':';
       d.setAttribute('data-store-prefix', sp);
       var lock = d.hasAttribute('data-theme-lock');
-      var theme = lock ? null : q.get('theme'), def = d.getAttribute('data-theme-default') || 'dark';
+      var theme = lock ? null : q.get('theme'), def = d.getAttribute('data-theme-default') || 'light';
       try { if (!lock && theme !== 'light' && theme !== 'dark') theme = localStorage.getItem(sp + 'theme'); } catch (e) {}
-      if (theme !== 'light' && theme !== 'dark') theme = def === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'light' ? 'light' : 'dark');
+      if (theme !== 'light' && theme !== 'dark') theme = def === 'auto' ? (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : (def === 'dark' ? 'dark' : 'light');
       d.setAttribute('data-theme', theme);
       /* keep in step with --bg in css/tokens.css (js/theme.js re-reads it) */
       var tc = document.querySelector('meta[name="theme-color"]');
@@ -132,7 +134,8 @@
          scanner before any script runs). pickThemeImages() sets src: inline
          right after the hero image, and at the end of <body> for the rest;
          js/theme.js swaps it when the reader toggles. A <noscript> copy with
-         the dark file serves readers without JavaScript. */
+         the file of the default theme (light) serves readers without
+         JavaScript. */
       window.pickThemeImages = function (root) {
         var light = d.getAttribute('data-theme') === 'light';
         (root || document).querySelectorAll('img[data-src-dark]:not([src])').forEach(function (i) {
@@ -246,7 +249,7 @@
     <!-- 01 ================= Hero with photograph ================= -->
     <section id="top" class="panel panel--hero" data-panel data-nav-group="top" data-name-key="panel.top" aria-labelledby="hero-title">
       <!-- On wide screens the photograph sits below the headline and right of the text column; its box starts 16px above the headline's bottom under a fully clear fade, so data-photo-overlay="by-design" tells dev/audit.js that box overlap is intended. dev/hero-probe.js measures the real clearance; data-subject (x0,y0,x1,y1 as fractions of the image) marks the part of the picture that must stay in view, so update it with the image. -->
-      <div class="hero__media photo-frame" data-photo-overlay="by-design"><img class="photo" width="1600" height="900" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" data-subject="0.54,0.42,0.69,0.68" alt="Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated" data-i18n-attr="alt:img.hero" fetchpriority="high" onerror="this.remove()"><script>pickThemeImages(document.currentScript.parentNode)</script><noscript><img class="photo" width="1600" height="900" src="assets/img/placeholder.svg" alt="Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated" onerror="this.remove()"></noscript></div>
+      <div class="hero__media photo-frame" data-photo-overlay="by-design"><img class="photo" width="1600" height="900" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" data-subject="0.54,0.42,0.69,0.68" alt="Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated" data-i18n-attr="alt:img.hero" fetchpriority="high" onerror="this.remove()"><script>pickThemeImages(document.currentScript.parentNode)</script><noscript><img class="photo" width="1600" height="900" src="assets/img/placeholder-light.svg" alt="Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated" onerror="this.remove()"></noscript></div>
 
       <div class="panel__inner container hero__inner">
         <p class="hero__eyebrow caption-4 mono upper text-muted" data-enter data-i18n="hero.eyebrow">{{KIND_OF_WORK}} · {{STATUS}} · {{DATE}}</p>
@@ -273,7 +276,7 @@
 
     <!-- 02 ================= Centre: the question, plain then "In full" ================= -->
     <section id="question" class="panel panel--center panel--rq" data-panel data-nav-group="question" data-name-key="panel.question" aria-labelledby="question-title">
-      <div class="panel-photo panel-photo--rq photo-frame" data-photo-overlay="by-design" data-clear-text><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph for the question panel" data-i18n-attr="alt:img.question" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder.svg" alt="Placeholder photograph for the question panel" onerror="this.remove()"></noscript></div>
+      <div class="panel-photo panel-photo--rq photo-frame" data-photo-overlay="by-design" data-clear-text><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph for the question panel" data-i18n-attr="alt:img.question" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder-light.svg" alt="Placeholder photograph for the question panel" onerror="this.remove()"></noscript></div>
       <div class="panel__inner container">
         <div class="section-label caption-4 mono upper" data-enter><span class="section-label__index" aria-hidden="true">02</span><span class="eyebrow" data-i18n="question.eyebrow">The question</span><span class="section-label__rule" aria-hidden="true"></span></div>
         <!-- data-tagline: words light up one by one when the panel is entered -->
@@ -326,7 +329,7 @@
           <div class="section-label caption-4 mono upper" data-enter><span class="section-label__index" aria-hidden="true">05</span><span class="eyebrow" data-i18n="stages.eyebrow">Stepper panel</span><span class="section-label__rule" aria-hidden="true"></span></div>
           <h2 id="stages-title" class="panel-title heading-2" data-enter data-panel-title data-i18n-html="stages.heading">A stepper for <em class="accent">stages or phases</em></h2>
         </header>
-        <div class="strip-photo photo-frame" data-enter><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph strip above the stages" data-i18n-attr="alt:img.stages" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder.svg" alt="Placeholder photograph strip above the stages" onerror="this.remove()"></noscript></div>
+        <div class="strip-photo photo-frame" data-enter><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph strip above the stages" data-i18n-attr="alt:img.stages" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder-light.svg" alt="Placeholder photograph strip above the stages" onerror="this.remove()"></noscript></div>
         <ol class="stages" role="list" data-stages data-enter>
           <li class="stage" data-stage="0">
             <div class="stage__marker" aria-hidden="true"><span class="stage__dot"></span></div>
@@ -389,17 +392,17 @@
             </ol>
           </div>
         </div>
-        <div class="media-col__photo photo-frame" data-enter><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph beside the outputs" data-i18n-attr="alt:img.outputs" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder.svg" alt="Placeholder photograph beside the outputs" onerror="this.remove()"></noscript></div>
+        <div class="media-col__photo photo-frame" data-enter><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph beside the outputs" data-i18n-attr="alt:img.outputs" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder-light.svg" alt="Placeholder photograph beside the outputs" onerror="this.remove()"></noscript></div>
       </div>
     </section>
 
     <!-- 07 ================= People + final call to action ================= -->
     <section id="people" class="panel panel--collab" data-panel data-nav-group="people" data-name-key="panel.people" aria-labelledby="people-title">
-      <div class="panel-photo panel-photo--closing photo-frame"><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph across the lower half of the people panel" data-i18n-attr="alt:img.closing" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder.svg" alt="Placeholder photograph across the lower half of the people panel" onerror="this.remove()"></noscript></div>
+      <div class="panel-photo panel-photo--closing photo-frame"><img class="photo" width="1600" height="900" loading="lazy" decoding="async" data-src-dark="assets/img/placeholder.svg" data-src-light="assets/img/placeholder-light.svg" alt="Placeholder photograph across the lower half of the people panel" data-i18n-attr="alt:img.closing" onerror="this.remove()"><noscript><img class="photo" width="1600" height="900" loading="lazy" decoding="async" src="assets/img/placeholder-light.svg" alt="Placeholder photograph across the lower half of the people panel" onerror="this.remove()"></noscript></div>
       <div class="panel__inner container">
         <div class="collab__main">
           <div class="section-label caption-4 mono upper" data-enter aria-hidden="true"><span class="section-label__index">07</span><span class="section-label__rule"></span></div>
-          <h2 id="people-title" class="panel-title heading-2" data-enter data-panel-title data-i18n-html="people.heading">Who is <em class="accent">involved</em></h2>
+          <h2 id="people-title" class="panel-title heading-2" data-enter data-panel-title data-i18n-html="people.heading"><em class="accent">Authors</em> and affiliations</h2>
           <div class="collab__next" data-enter>
             <p class="caption-4 mono upper text-accent" data-i18n="people.nextEyebrow">Next step</p>
             <p class="title-1 text" data-i18n="people.next1">The one thing you want the reader to do next, in one sentence.</p>
@@ -427,7 +430,7 @@
           <li class="role" data-enter>
             <h3 class="role__name heading-6">{{PERSON_3}}</h3>
             <p class="role__affil caption-2 text-muted" data-i18n="people.r3.affil">{{AFFILIATION_3}}</p>
-            <p class="role__text body-6 text-muted" data-i18n="people.r3.text">Names in text only: no logos or crests without permission.</p>
+            <p class="role__text body-6 text-muted" data-i18n="people.r3.text">Logos need permission: transparent files, no watermark.</p>
           </li>
         </ul>
       </div>
@@ -454,7 +457,7 @@
               <circle class="mark__ring" cx="16" cy="16" r="9"/>
               <circle class="mark__dot" cx="22.36" cy="9.64" r="2.6"/>
             </svg>
-            <p class="caption-5 text-faint site-footer__disclaimer" data-i18n="footer.disclaimer">{{KIND_OF_WORK}}, {{DATE}}. One line on what this page is not, for example not an official page of a partner institution.</p>
+            <p class="caption-5 text-faint" data-i18n="footer.line">{{PROJECT_TITLE}} · {{AFFILIATION}}</p>
           </div>
           <div class="site-footer__links">
             <button class="lang-toggle caption-4 mono" type="button" data-lang-toggle data-i18n-attr="aria-label:nav.langLabel" aria-label="Language: English. Switch to Simplified Chinese">

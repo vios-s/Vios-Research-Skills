@@ -14,10 +14,22 @@
 .viz[data-viz="example-steps"] .ex__stage svg { width: 100%; height: 100%; }
 .viz[data-viz="example-steps"] .ex__text { min-height: calc(var(--leading-xs) + var(--leading-lg) + var(--leading-sm) * 2 + var(--space-75) * 2); }
 
-/* Flow mode: the stage has no definite height, give it a ratio */
-html:not(.is-deck) .viz[data-viz="example-steps"] { height: auto; }
-html:not(.is-deck) .viz[data-viz="example-steps"] .ex__stage { aspect-ratio: 16 / 9; }
-html:not(.is-deck) .viz[data-viz="example-steps"] .ex__text { min-height: 0; }
+/* Flow mode: the figure (tag and stage) keeps one height at every step and
+   in both languages, and is never taller than the phone figure box,
+   max(300px, min(460px, 56svh)). This figure is a landscape chart, so its
+   box is the chart's own 16:9 under that cap and the drawing fills it; a
+   module with a taller figure sets height to the cap itself and designs a
+   phone layout per step inside it. The caption list after the figure
+   belongs to the shell (css/base.css): nothing here styles .viz-steps. */
+html:not(.is-deck) .viz[data-viz="example-steps"] { display: block; height: auto; }
+html:not(.is-deck) .viz[data-viz="example-steps"] .ex__fig {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-100);
+  max-height: max(300px, min(460px, 56svh));
+  margin-bottom: var(--space-200);
+}
+html:not(.is-deck) .viz[data-viz="example-steps"] .ex__stage { flex: 0 1 auto; aspect-ratio: 16 / 9; }
 
 .viz[data-viz="example-steps"] .ex__grid { stroke: var(--stroke-1); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .viz[data-viz="example-steps"] .ex__axis { stroke: var(--stroke-2); stroke-width: 1; vector-effect: non-scaling-stroke; }

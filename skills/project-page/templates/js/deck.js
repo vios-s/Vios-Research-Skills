@@ -13,7 +13,11 @@
 //
 // Deck mode: panels are stacked full screen layers; one gesture = one step.
 // Flow mode: an ordinary scrolling document; enter() is called once per
-// panel when it scrolls into view, and goTo() scrolls.
+// panel when it scrolls into view, at step 0, and goTo() scrolls. A panel
+// with more than one step gets a swipe strip of its captions
+// (js/flow-steps.js) that drives goToStep; next() / prev() move that strip.
+
+import { createFlowSteps } from './flow-steps.js';
 
 const PANEL_MS = 900;      // panel transition
 const PANEL_MS_RM = 300;   // reduced motion crossfade
@@ -90,6 +94,7 @@ export function createDeck({
     api: null,
     entered: false,
     visible: false,
+    flow: null, // flow mode swipe strip controller (js/flow-steps.js)
     nameKey: el.dataset.nameKey,
   }));
 
@@ -157,6 +162,7 @@ export function createDeck({
     refreshLabels();
   }
   function refreshLabels() {
+    panels.forEach((p) => p.flow && p.flow.relabel());
     ticks.forEach(({ b, label }, i) => {
       const name = t(panels[i].nameKey);
       label.textContent = name;
@@ -298,7 +304,16 @@ export function createDeck({
     return true;
   }
 
+  // Flow mode: next / prev move the current panel's strip, if it has one
+  function flowMove(delta) {
+    const f = panels[index] && panels[index].flow;
+    if (!f) return false;
+    const k = f.index + delta;
+    return k >= 0 && k < f.count ? f.goTo(k) : false;
+  }
+
   function next(source = 'api') {
+    if (mode === 'flow') return flowMove(1);
     if (paused || isBusy()) return false;
     const p = panels[index];
     if (step < p.steps - 1) return stepTo(step + 1, 1, { source });
@@ -307,6 +322,7 @@ export function createDeck({
   }
 
   function prev(source = 'api') {
+    if (mode === 'flow') return flowMove(-1);
     if (paused || isBusy()) return false;
     if (step > 0) return stepTo(step - 1, -1, { source });
     if (index > 0) return panelTo(index - 1, panels[index - 1].steps - 1, -1, { source });
@@ -421,23 +437,56 @@ export function createDeck({
   }
 
   /* --------------------------- flow mode ---------------------------- */
+  // Flow mode enters each panel once, at step 0 (or at the card the reader
+  // already swiped to), the first time it scrolls into view. A panel with
+  // more than one step gets the swipe strip (js/flow-steps.js): the strip
+  // then drives goToStep. leave() is not called in flow mode.
+  let flowSteps = null;
+  const flowStep = (p) => (p.flow ? p.flow.step : 0);
+  function flowEnter(p, immediate) {
+    if (p.entered || !p.api) return;
+    const s = flowStep(p);
+    markStep(p, s);
+    callEnter(p, 1, s, immediate);
+  }
+  // Strip settled on card k: step the figure (before entry, only remember it)
+  function flowGo(p, k, direction) {
+    markStep(p, k);
+    if (p.index === index) step = k;
+    if (!p.entered) return;
+    if (p.api && typeof p.api.goToStep === 'function') {
+      safe(() => p.api.goToStep(k, { direction, animate: true, immediate: false }), `${p.id}.goToStep`);
+    }
+  }
+  function attachFlowSteps(p) {
+    if (p.flow) { p.flow.destroy(); p.flow = null; }
+    if (p.steps < 2) return;
+    flowSteps = flowSteps || createFlowSteps({ t, reducedMotion });
+    p.flow = safe(() => flowSteps.attach({
+      id: p.id,
+      panel: p.el,
+      steps: p.steps,
+      go: (k, direction) => flowGo(p, k, direction),
+    }), `${p.id}.flowSteps`) || null;
+  }
+
   function bindFlow() {
     if (!('IntersectionObserver' in window)) {
-      panels.forEach((p) => { p.visible = true; callEnter(p, 1, p.steps - 1, true); });
+      panels.forEach((p) => { p.visible = true; flowEnter(p, true); });
       return;
     }
     const enterIO = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const p = panels.find((x) => x.el === entry.target);
         p.visible = entry.isIntersecting;
-        if (entry.isIntersecting && !p.entered && p.api) callEnter(p, 1, p.steps - 1, false);
+        if (entry.isIntersecting) flowEnter(p, false);
       });
     }, { threshold: 0.2 });
     const currentIO = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const i = panels.findIndex((x) => x.el === entry.target);
-        if (i !== index) { index = i; step = 0; emit(1); }
+        if (i !== index) { index = i; step = flowStep(panels[i]); emit(1); }
       });
     }, { rootMargin: '-45% 0px -54% 0px' });
     panels.forEach((p) => { enterIO.observe(p.el); currentIO.observe(p.el); });
@@ -452,7 +501,9 @@ export function createDeck({
     const n = Number(api.steps);
     p.steps = Number.isInteger(n) && n >= 1 ? n : 1;
     if (mode === 'flow') {
-      if (p.visible && !p.entered) callEnter(p, 1, p.steps - 1, false);
+      attachFlowSteps(p);
+      markStep(p, flowStep(p));
+      if (p.visible) flowEnter(p, false);
       return;
     }
     if (i === index && started) {
@@ -533,6 +584,7 @@ export function createDeck({
       const p = panels[index];
       callLeave(p, 1);
       step = 0;
+      if (p.flow) p.flow.reset();
       enterItems(p, 0.1);
       callEnter(p, 1, 0, false);
       emit(1);

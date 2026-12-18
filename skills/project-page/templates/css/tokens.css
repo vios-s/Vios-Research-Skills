@@ -146,6 +146,10 @@
   /* Mask alpha for mask-image gradients (opaque = shown). Not a colour:
      masked edges become transparent and show the page's --bg. */
   --mask: #000;
+  /* Light plate behind institution logos in the dark theme (.logos in
+     css/base.css): logos are never recoloured or inverted. Keep it equal to
+     the light theme's --bg. Same value in both themes; only dark uses it. */
+  --logo-plate: #F7F4EE;
 
   /* ---------- Font families ---------- */
   --font-cjk: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC";
