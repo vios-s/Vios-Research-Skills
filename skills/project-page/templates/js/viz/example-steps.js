@@ -15,8 +15,13 @@
 //      the dot can never run ahead of the line.
 //   3. Reduced motion: no travel, the settled state appears with a short
 //      opacity crossfade, no idle loop.
-//   4. Flow mode (small screens): the final state plus every caption listed
-//      statically; no stepping.
+//   4. Flow mode (phones): the same render(step), from step 0; the figure
+//      keeps one height at every step, inside the phone figure box
+//      max(300px, min(460px, 56svh)) (css/viz/example-steps.css), and every
+//      caption is listed once in ol.viz-steps, the mount's last child. The shell
+//      (js/flow-steps.js) turns that list into a swipe strip whose cards
+//      call goToStep; the module only builds the list (again on setLang,
+//      never on render) and does not style it.
 //   5. SVG labels that never render below 13px, whatever the mount size.
 
 const STRINGS = {
@@ -72,16 +77,22 @@ export default {
     const flow = ctx.mode === 'flow';
     const rm = ctx.reducedMotion;
     let lang = ctx.lang;
-    let step = flow ? STEPS - 1 : 0;
+    let step = 0;
     let tl = null;
     let idle = null;
 
     /* ------------------------------ DOM ------------------------------ */
+    // Deck: tag, stage, one live caption. Flow: a fixed height figure
+    // (tag and stage), then the list of every caption as the last child.
     root.setAttribute('role', 'group');
-    root.innerHTML = `
-      <div class="ex__top"><span class="tag tag--illustration" data-tag></span></div>
-      <div class="ex__stage"></div>
-      <div class="ex__text"></div>`;
+    root.innerHTML = flow
+      ? `<div class="ex__fig">
+          <div class="ex__top"><span class="tag tag--illustration" data-tag></span></div>
+          <div class="ex__stage"></div>
+        </div>`
+      : `<div class="ex__top"><span class="tag tag--illustration" data-tag></span></div>
+        <div class="ex__stage"></div>
+        <div class="ex__text"></div>`;
     const stage = root.querySelector('.ex__stage');
     const textBox = root.querySelector('.ex__text');
 
@@ -149,6 +160,26 @@ export default {
     ]);
 
     /* ------------------------------ text ------------------------------ */
+    // Flow mode: every caption, in order, as the mount's last child. Built
+    // on init and on setLang only: render() never touches it, so a swipe in
+    // progress is never interrupted by a rebuilt list.
+    const writeList = () => {
+      const s = STRINGS[lang] || STRINGS.en;
+      const ol = document.createElement('ol');
+      ol.className = 'viz-steps';
+      s.steps.forEach((c, k) => {
+        const li = document.createElement('li');
+        li.className = 'viz-caption';
+        li.innerHTML = '<span class="viz-caption__step"></span><span class="viz-caption__title"></span><span class="viz-caption__text"></span>';
+        li.children[0].textContent = `${k + 1} / ${STEPS}`;
+        li.children[1].textContent = c.title;
+        li.children[2].textContent = c.text;
+        ol.append(li);
+      });
+      const old = root.querySelector(':scope > ol.viz-steps');
+      if (old) old.replaceWith(ol); else root.append(ol);
+    };
+
     const writeText = () => {
       const s = STRINGS[lang] || STRINGS.en;
       root.setAttribute('aria-label', s.summary);
@@ -158,21 +189,7 @@ export default {
       flagLabel.textContent = s.flagged;
       fixLabel.textContent = s.fixed;
       axisLabel.textContent = `${s.axis} →`;
-      if (flow) {
-        // Flow mode: every caption, in order, below the final state
-        textBox.innerHTML = '<ol class="viz-steps"></ol>';
-        const ol = textBox.firstElementChild;
-        s.steps.forEach((c, k) => {
-          const li = document.createElement('li');
-          li.className = 'viz-caption';
-          li.innerHTML = '<span class="viz-caption__step"></span><span class="viz-caption__title"></span><span class="viz-caption__text"></span>';
-          li.children[0].textContent = `${k + 1} / ${STEPS}`;
-          li.children[1].textContent = c.title;
-          li.children[2].textContent = c.text;
-          ol.append(li);
-        });
-        return;
-      }
+      if (flow) return;
       textBox.innerHTML = '<div class="viz-caption" aria-live="polite"><span class="viz-caption__step"></span><span class="viz-caption__title"></span><span class="viz-caption__text"></span></div>';
       const cap = textBox.firstElementChild;
       cap.children[0].textContent = `${step + 1} / ${STEPS}`;
@@ -233,6 +250,7 @@ export default {
     };
     const stopIdle = () => { idle?.kill(); idle = null; if (gsap) gsap.set(halo, { opacity: 0 }); };
 
+    if (flow) writeList();
     render(step);
     fit();
 
@@ -240,10 +258,10 @@ export default {
       steps: STEPS,
       enter({ direction, step: s, immediate }) {
         stopIdle();
-        // Arriving from above (deck, step 0) or scrolling into view (flow,
-        // final step): draw from nothing. Arriving from below or by a jump:
-        // show the requested state at once.
-        const fromStart = !immediate && direction > 0 && gsap && !rm && (flow || s === 0);
+        // Arriving from above at step 0 (deck, or flow scrolling into view):
+        // draw from nothing. Arriving from below or by a jump: show the
+        // requested state at once.
+        const fromStart = !immediate && direction > 0 && gsap && !rm && s === 0;
         if (fromStart) {
           Object.assign(st, { p: 0, q: 0 });
           apply();
@@ -266,6 +284,7 @@ export default {
       setLang(next) {
         lang = next;
         writeText();
+        if (flow) writeList();
         fit();
       },
       destroy() {

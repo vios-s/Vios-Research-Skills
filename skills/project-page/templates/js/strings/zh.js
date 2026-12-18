@@ -1,4 +1,7 @@
-// Simplified Chinese strings. Same keys as en.js. Chinese copy budget:
+// Simplified Chinese strings. Same keys as en.js. Write each string in
+// Chinese from the meaning, never word for word from the English (an author
+// list is "作者与单位", not "X 背后的人"), then give it a humanizer pass
+// (`humanizer-zh` where installed). Chinese copy budget:
 // heading <= 22 characters; body <= two short sentences. Accent phrases are
 // colour only (never italic). Keep technical terms in English where
 // researchers in the field would. After changing this file, rebuild the
@@ -25,6 +28,10 @@ export default {
 
   'motion.reduce': '减少动效',
   'theme.light': '浅色主题',
+
+  'flow.prev': '上一步',
+  'flow.next': '下一步',
+  'flow.step': '第 {n} 步，共 {count} 步',
 
   'rail.label': '页面导航',
   'rail.goTo': '跳转到',
@@ -92,7 +99,7 @@ export default {
   'outputs.o3.title': '第三项成果',
   'outputs.o3.body': '一屏最多放三条。',
 
-  'people.heading': '<em class="accent">参与者</em>',
+  'people.heading': '<em class="accent">作者</em>与单位',
   'people.nextEyebrow': '下一步',
   'people.next1': '你希望读者接下来做的那一件事，用一句话写。',
   'people.next2': '如有条件或署名约定，再加一句。',
@@ -101,14 +108,14 @@ export default {
   'people.r2.affil': '{{AFFILIATION_2_ZH}}',
   'people.r2.text': '先肯定对方已有的成果，再说新的部分。',
   'people.r3.affil': '{{AFFILIATION_3_ZH}}',
-  'people.r3.text': '只写名字，未经许可不放机构标志。',
+  'people.r3.text': '放机构标志须先获许可，用透明底、无水印的原文件。',
 
   'refs.heading': '参考文献',
   'refs.r1': 'Author et al., “Title of the first reference,” Venue (Year).',
   'refs.r2': 'Author et al., “Title of the second reference,” Venue (Year).',
   'refs.r3': 'Author et al., “Title of the third reference,” Venue (Year).',
 
-  'footer.disclaimer': '{{KIND_OF_WORK_ZH}}，{{DATE_ZH}}。用一句话说明本页不是什么，例如不是合作机构的官方页面。',
+  'footer.line': '{{PROJECT_TITLE_ZH}} · {{AFFILIATION_ZH}}',
   'footer.top': '回到顶部',
 
   'img.hero': '占位图：请替换为照片并在此描述；如为生成图片，以“示意：”开头',

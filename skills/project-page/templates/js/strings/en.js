@@ -4,6 +4,9 @@
 // title of <= 6 words + <= 2 sentences. Headings may hold ONE
 // <em class="accent"> phrase. The placeholder copy below describes the rule
 // for its own slot: replace it with real copy that obeys the same rule.
+// Before the copy is shown to anyone, give it a humanizer pass (the
+// `humanizer` skill): name things plainly ("Authors", not "The people
+// behind X").
 export default {
   'meta.title': '{{PROJECT_TITLE}} | {{KIND_OF_WORK}}',
   'meta.description': '{{ONE_SENTENCE_DESCRIPTION}}',
@@ -26,6 +29,11 @@ export default {
 
   'motion.reduce': 'Reduce motion',
   'theme.light': 'Light theme', // toggle label; aria-pressed carries the state
+
+  // Phone step strip under a figure (js/flow-steps.js)
+  'flow.prev': 'Previous step',
+  'flow.next': 'Next step',
+  'flow.step': 'Step {n} of {count}',
 
   'rail.label': 'Panels',
   'rail.goTo': 'Go to',
@@ -93,7 +101,7 @@ export default {
   'outputs.o3.title': 'Third output name',
   'outputs.o3.body': 'Three rows is a good maximum for one panel.',
 
-  'people.heading': 'Who is <em class="accent">involved</em>',
+  'people.heading': '<em class="accent">Authors</em> and affiliations',
   'people.nextEyebrow': 'Next step',
   'people.next1': 'The one thing you want the reader to do next, in one sentence.',
   'people.next2': 'A second sentence for conditions or credit, if needed.',
@@ -102,14 +110,14 @@ export default {
   'people.r2.affil': '{{AFFILIATION_2}}',
   'people.r2.text': 'Credit what they already have before what is new.',
   'people.r3.affil': '{{AFFILIATION_3}}',
-  'people.r3.text': 'Names in text only: no logos or crests without permission.',
+  'people.r3.text': 'Logos need permission: transparent files, no watermark.',
 
   'refs.heading': 'References',
   'refs.r1': 'Author et al., “Title of the first reference,” Venue (Year).',
   'refs.r2': 'Author et al., “Title of the second reference,” Venue (Year).',
   'refs.r3': 'Author et al., “Title of the third reference,” Venue (Year).',
 
-  'footer.disclaimer': '{{KIND_OF_WORK}}, {{DATE}}. One line on what this page is not, for example not an official page of a partner institution.',
+  'footer.line': '{{PROJECT_TITLE}} · {{AFFILIATION}}', // names the page; no disclaimer unless the brief asks for one
   'footer.top': 'Back to top',
 
   'img.hero': 'Placeholder: replace with a photograph and describe it here, starting with “Illustration:” if it is generated',

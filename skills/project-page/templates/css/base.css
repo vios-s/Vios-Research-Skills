@@ -28,7 +28,11 @@
        .viz-caption__step       "2 / 6" (caption-4 mono, faint)
        .viz-caption__title      title-2
        .viz-caption__text       body-6 muted
-     .viz-steps                 flow mode: static list of every step caption
+     .viz-steps                 flow mode: list of every step caption; with
+                                more than one step js/flow-steps.js makes it
+                                a swipe strip (.is-swipe) and adds
+                                .flow-steps (dots, arrows) after it. The shell
+                                owns its look: do not style it in a module.
      .sr-only                   visually hidden, read by screen readers
      Text styles from tokens.css (.title-3, .caption-4 .mono ...).
    ========================================================================= */
@@ -930,9 +934,6 @@ html.is-deck body {
   .is-deck .media-col__photo { display: none; } /* tablets in deck mode: keep the copy */
 }
 
-/* .panel__source: source line under the near full width mount */
-.panel__source { max-width: var(--measure-heading); }
-
 /* =========================================================================
    Tagline reveal (.panel--rq): words light up in sequence when the panel enters
    ========================================================================= */
@@ -1103,6 +1104,40 @@ em.accent .tw.is-lit { color: var(--accent); }
   .is-deck .panel--collab .roles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* Institution logos (only with permission; references/visual-system.md):
+     <ul class="logos" role="list">
+       <li class="logos__item"><a class="logos__link" style="--logo-k: 1" href="..."><img class="logos__img" src="assets/img/logos/<name>.svg" width=".." height=".." alt="Institution name"></a></li>
+     </ul>
+   Official files, transparent background, no watermark, never recoloured.
+   Each is drawn --logo-h x --logo-k tall (set --logo-k on the link), so a
+   wide lock-up and a compact mark look equally weighted. Light theme:
+   straight on the page. Dark theme: a light plate (--logo-plate) with a
+   quarter of the logo height as clear space. */
+.logos {
+  --logo-h: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-100) var(--space-400);
+  margin-top: var(--space-300);
+  list-style: none;
+}
+.is-deck .logos { --logo-h: clamp(36px, 5.2vh, 48px); }
+.logos__item { display: flex; min-width: 0; max-width: 100%; }
+.logos__link {
+  --logo-ih: calc(var(--logo-h) * var(--logo-k, 1));
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-md);
+}
+.logos__img { display: block; height: var(--logo-ih); width: auto; max-width: 100%; object-fit: contain; }
+[data-theme="dark"] .logos__link {
+  padding: calc(var(--logo-ih) / 4);
+  background: var(--logo-plate);
+}
+
 /* =========================================================================
    References and footer
    ========================================================================= */
@@ -1198,6 +1233,114 @@ html:not(.is-deck) .panel-photo {
   mask-composite: intersect;
 }
 
+/* =========================================================================
+   Flow mode: phone step strip (js/flow-steps.js)
+   ol.viz-steps.is-swipe   the module's caption list as a horizontal swipe
+                           strip: one card per step, the next one peeking
+   .flow-steps             controls row under it: a dot per step, prev / next
+   Only with html.is-flow and .is-swipe; without them the list stays the
+   vertical list above.
+   ========================================================================= */
+html.is-flow .viz-steps.is-swipe {
+  --swipe-card: 86%;
+  --swipe-gap: var(--space-200);
+  position: relative; /* offsetLeft of the cards is measured from here */
+  /* No intrinsic width: the row of cards must never widen a grid or flex
+     parent in the module (that would push the figure past the viewport) */
+  contain: inline-size;
+  min-width: 0;
+  display: flex;
+  align-items: stretch; /* every card as tall as the tallest: no jump while swiping */
+  gap: var(--swipe-gap);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y; /* vertical page scroll keeps working over the strip */
+  scrollbar-width: none;
+  border-radius: var(--radius);
+}
+html.is-flow .viz-steps.is-swipe::-webkit-scrollbar { display: none; }
+/* Room after the last card so it can still snap to the start */
+html.is-flow .viz-steps.is-swipe::after {
+  content: "";
+  flex: 0 0 max(0px, calc(100% - var(--swipe-card) - var(--swipe-gap)));
+}
+html.is-flow .viz-steps.is-swipe:focus-visible { outline-offset: 2px; }
+html.is-flow .viz-steps.is-swipe > li {
+  flex: 0 0 var(--swipe-card);
+  min-width: 0;
+  max-width: none;
+  align-content: start;
+  gap: var(--space-50);
+  padding: var(--space-25) 0 var(--space-25) var(--space-200);
+  border-left: 1px solid var(--stroke-2);
+  scroll-snap-align: start;
+  transition: border-color var(--dur-base) var(--ease);
+}
+html.is-flow .viz-steps.is-swipe > li.is-current { border-left-color: var(--accent); }
+/* The dots show the position: the card's "2 / 4" line is read, not shown */
+html.is-flow .viz-steps.is-swipe .viz-caption__step {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Neighbours step down in colour, never by opacity (text keeps 4.5:1) */
+html.is-flow .viz-steps.is-swipe > li:not(.is-current) .viz-caption__title { color: var(--text-muted); }
+html.is-flow .viz-steps.is-swipe > li:not(.is-current) .viz-caption__text { color: var(--text-faint); }
+html.is-flow .viz-steps.is-swipe .viz-caption__title,
+html.is-flow .viz-steps.is-swipe .viz-caption__text { transition: color var(--dur-base) var(--ease); }
+
+/* Controls: dots on the left, quiet prev / next on the right, 44 px targets */
+.flow-steps { display: none; }
+html.is-flow .flow-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-50);
+}
+html.is-flow .flow-steps__dots,
+html.is-flow .flow-steps__arrows { display: flex; align-items: center; }
+/* Nothing extends past the mount: each dot is drawn at the left of its
+   44 px target, so the first one sits under the cards' left rule */
+html.is-flow .flow-steps__dot,
+html.is-flow .flow-steps__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+}
+html.is-flow .flow-steps__dot { justify-items: start; }
+html.is-flow .flow-steps__dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--mark-faint); /* 3:1 or more on --bg in both themes */
+  transition: width var(--dur-base) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+html.is-flow .flow-steps__dot:hover::before { background: var(--text-muted); }
+html.is-flow .flow-steps__dot[aria-current="step"]::before { width: 18px; background: var(--accent); }
+html.is-flow .flow-steps__arrow {
+  color: var(--text-muted);
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+html.is-flow .flow-steps__arrow:hover { background: var(--surface-3); color: var(--text); }
+html.is-flow .flow-steps__arrow:active { transform: translateY(1px); }
+html.is-flow .flow-steps__arrow[aria-disabled="true"] { color: var(--stroke-2); background: transparent; cursor: default; transform: none; }
+html.is-flow .flow-steps__icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.reduced-motion .flow-steps__dot::before { transition: none; }
+
+/* Flow panels with a figure: tighter, so eyebrow, heading, body, figure,
+   strip and controls come close to one phone screen */
+html.is-flow .panel:has(.panel__media > .viz) { padding-block: var(--space-600); }
+html.is-flow .panel:has(.panel__media > .viz) .panel__inner { gap: var(--space-200); }
+html.is-flow .panel:has(.panel__media > .viz) :is(.panel__text, .panel__head, .panel__head-main) { gap: var(--space-100); }
+
 /* [data-show-on-last]: hidden until the panel reaches its last step (the deck
    sets data-step and data-step-last on every panel). Always visible in flow. */
 .is-deck [data-panel] [data-show-on-last] {
@@ -1207,3 +1350,13 @@ html:not(.is-deck) .panel-photo {
 }
 .is-deck [data-panel][data-step-last] [data-show-on-last] { opacity: 1; transform: none; }
 .reduced-motion [data-show-on-last] { transition: none; }
+
+/* Phone headings: even line lengths, so a two-line heading does not leave one
+   stray character on the first line (Chinese headings at 390 px did). */
+html.is-flow .panel-title { text-wrap: balance; }
+
+/* Phone panels that carry a figure: one step down in type for heading and
+   body, so heading + figure + the current caption come close to one screen
+   in English too (English headings and bodies run two to three lines). */
+html.is-flow .panel:has([data-viz]) .panel-title { font-size: var(--text-2xl); line-height: var(--leading-2xl); }
+html.is-flow .panel:has([data-viz]) .panel-title ~ p.body-7 { font-size: var(--text-base); line-height: var(--leading-base); }

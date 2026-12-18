@@ -1,12 +1,27 @@
 # Visual system
 
-The scaffold's `css/tokens.css` implements everything here; change values there, never inline. The base is Part B of the vendored `landing-page-design` skill (`third_party/landing-page-design/UPSTREAM_SKILL.md`): type scale, named text styles, spacing tokens, radius, flat backgrounds, borders, motion curve, floating nav, states, the 390px check. The overrides below are deliberate for research pages.
+Every page gets its own visual direction, chosen before any panel is built (next section). The scaffold's `css/tokens.css` holds one worked-out set of values as a starting point; replace them there, never inline. The method underneath is Part B of the vendored `landing-page-design` skill (`third_party/landing-page-design/UPSTREAM_SKILL.md`): type scale, named text styles, spacing tokens, radius, flat backgrounds, borders, motion curve, floating nav, states, the 390px check. The overrides below are deliberate for research pages.
+
+## Choose a visual direction first
+
+Pages built straight from the scaffold all look alike: the same warm paper, amber accent and serif italics. So the look is a decision made for each page, in the brief, before the first panel:
+
+1. **Name it** in two or three words that come from the subject, and say why in one sentence. The second page built with this skill, a tool that plans medical studies, used "clinical ink": cool and precise, like a well-set medical record sheet.
+2. **Palette** for both themes: page, three surfaces, two strokes, three text levels, one accent, the four state colours, three hues for parallel things. Tune each until text reaches 4.5:1 on every surface it sits on and graphics 3:1, and record the table with ratios in the brief. Generated photographs are matched to the two `--bg` values, so fix those first.
+3. **Typefaces**: display, body, mono, and the Chinese heading face (as a woff2 subset). Add them to `tools/fetch-deps.py` with a pinned source and SHA-256 and to `tools/build-cjk-subset.py`; remove the faces the page no longer uses.
+4. **Heading accent**: how the one accent phrase in a heading is marked. The scaffold uses an italic serif in the accent colour. "Clinical ink" used upright grotesque type with a marker-yellow highlighter band behind the phrase and no italics anywhere. An underline, a weight step or a second colour are other options. One treatment per page, used the same way on every heading.
+5. **Shape**: radii (the scaffold's pills against small 4 to 6px corners), rules, shadows, button and chip form.
+6. **Diagram vocabulary** shared by all module authors: how cards, nodes, arrows and changing numbers are drawn.
+
+Then apply it in `css/tokens.css` and look at the hero and one diagram panel in both themes before building the rest. Check: put a screenshot beside the scaffold's and beside the last page built with this skill. If a stranger would say they are the same site, the direction is not done.
+
+What does not change from page to page: semantic tokens only, both themes, the contrast floors, the fixed meaning of the four state colours, the copy budget, and the panel layouts.
 
 ## Overrides of the upstream skill
 
 | Upstream rule (Part B) | Project page rule | Why |
 |---|---|---|
-| One typeface per site; never italic | Editorial serif for display and the four largest headings, a sans for body and UI, a mono for labels and data; one italic accent phrase per heading | Research audiences read editorial typography as serious; the italic accent marks the one word that carries the meaning |
+| One typeface per site; never italic | A display face, a body and UI face and a mono for labels and data, chosen per page; one accent phrase per heading, marked the way the page's direction says (the scaffold: editorial serif with an italic accent) | The accent marks the one phrase that carries the meaning; the faces carry the page's identity |
 | Follow `prefers-reduced-motion` | Motion on by default, explicit toggle, `?rm=1`, complete static version (see `motion.md`) | The animations carry the explanation |
 | Landing page sections (pricing, testimonials, FAQ, sign-up) | Left out | A project page has one action and no conversion funnel |
 | Proof signal under the hero CTA | A byline: authors and affiliations | Credit is the proof |
@@ -15,9 +30,11 @@ Everything else in Part B applies as written.
 
 ## Tokens
 
+The values in this section are the scaffold's starting point, shown as an example of a complete, measured set. A new page keeps the token names and replaces the values.
+
 ### Colour: two themes on semantic tokens
 
-The page ships a dark and a light theme. Every colour in CSS, markup, SVG and viz JavaScript is a semantic token (`var(--text)`, `var(--ok)`, ...); `css/tokens.css` defines each token twice, under `:root, [data-theme="dark"]` and under `[data-theme="light"]`, each with its own `color-scheme`. Nothing else in the scaffold holds a colour value. The exceptions are files that cannot read the page's tokens (the favicon and placeholder SVGs, which declare their own small palettes) and two literals that must exist before CSS loads (the inline head script's `theme-color` values, kept in step with `--bg`). Mask gradients use `var(--mask)`, which is mask alpha, not a colour, so masked edges become transparent and meet the page background of either theme.
+The page ships a light and a dark theme. A first visit shows light (`data-theme-default="light"` on `<html>` in `index.html` and `404.html`); dark is the reader's option through the nav toggle, and both must pass every check. Every colour in CSS, markup, SVG and viz JavaScript is a semantic token (`var(--text)`, `var(--ok)`, ...); `css/tokens.css` defines each token twice, under `:root, [data-theme="dark"]` and under `[data-theme="light"]`, each with its own `color-scheme`. Nothing else in the scaffold holds a colour value. The exceptions are files that cannot read the page's tokens (the favicon and placeholder SVGs, which declare their own small palettes) and two literals that must exist before CSS loads (the inline head script's `theme-color` values, kept in step with `--bg`). Mask gradients use `var(--mask)`, which is mask alpha, not a colour, so masked edges become transparent and meet the page background of either theme.
 
 All flat. Ratios are WCAG contrast against `--bg`, then against `--surface-3` (the darkest surface in light, the lightest in dark).
 
@@ -52,6 +69,8 @@ Spacing: 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96 px (`--space-25` to `--spac
 Layout: content column `--container` 1200px (1360 above 1800px wide, 1700 at 2560x1440 where the root font also steps up by a quarter), wide diagrams `--container-wide`, body measure 680px, heading measure 880px, hero heading up to 960px.
 
 ## Typography
+
+The faces below are the scaffold's. The rules (roles, sizes, weights, the Chinese constraints) hold for whichever faces the page's direction names.
 
 ### Latin
 
@@ -88,6 +107,13 @@ Write the numbers into the brief. Without numbers, both languages drift long.
 
 If a source sentence is longer, cut it; never shrink the type to fit. Copy style: sentence case headings, no filler words, no exclamation marks, no dashes as sentence punctuation (prefer the unhyphenated rewrite).
 
+### Copy rules
+
+- **Humanizer pass, both languages, before anyone reviews the copy.** English with the `humanizer` skill; Chinese with `humanizer-zh`, or with `humanizer` plus a read-through by hand where that skill is not installed. It removes the staged openers, forced triads, not-X-but-Y contrasts and sales words that mark text as machine-written.
+- **Chinese is written in Chinese.** Start from what the string has to say, not from the English sentence. Test: read the Chinese alone, aloud. If it only makes sense with the English beside it, rewrite it. Example from the second page: the heading over the author list was first a literal "the people behind X" ("X 背后的人"); it became "作者与单位".
+- **Plain names for plain things.** A list of authors is "Authors and affiliations", references are "References". Save the wording effort for the panels that explain the idea.
+- **No fine print.** No source, run or commit line under a figure, no "layout simplified" note, no disclaimer in the footer, unless the brief lists one. The footer names the page and its institution.
+
 Words of position must match the diagram: when a diagram changes direction (a ladder flipped so level 1 is at the top), search the copy in both languages for "above", "below", "higher", "next", "before", "after", "上", "下", "之上", "下一步" and fix each.
 
 ## Imagery rules
@@ -99,7 +125,13 @@ Words of position must match the diagram: when a diagram changes direction (a la
   - one image per theme: the dark version in `data-src-dark`, the light version in `data-src-light`, no `src` in the markup (the head script picks the file, `js/theme.js` swaps it on every theme change; the scaffold's placeholders do this; see `image-generation.md`);
   - or a framed image: no edge mask, a `--radius` corner and a 1px `--stroke-1` border, so the image reads as an object on either background; a framed crop also works when only one image exists.
   On the dark theme the subject is bright on black. On the light theme it sits on a light ground with mid to dark tones, so it still reads as the subject while the dark text beside it keeps contrast against the ground. Check exposure numerically (`image-generation.md`).
-- **Social card**: `assets/img/og.png` is one fixed image (crawlers do not run the theme script). Render it in the default theme of the page, because that is what most first visitors see; record the choice in the brief.
+- **Social card**: `assets/img/og.png` is one fixed image (crawlers do not run the theme script). Render it in the default theme of the page (light, unless the brief says otherwise), because that is what most first visitors see.
+- **Institution logos** appear only with permission, and as their owners publish them:
+  - the official file (SVG where one exists), taken from the institution's own site or brand page, unmodified; record the source of each file in the brief;
+  - transparent background: check by placing it on both page colours, since a PNG with an opaque white box shows as a rectangle on the paper colour too;
+  - no watermark: search results often return a preview with a stock-site watermark;
+  - never recoloured, inverted or redrawn for the dark theme. If the owner publishes no reversed version, the dark theme puts a light plate behind the logo: `--logo-plate` in `css/tokens.css` and the `.logos` block in `css/base.css` (plate padding a quarter of the logo height as clear space; `--logo-k` on a link scales one logo so a wide lock-up and a compact mark look equally weighted);
+  - alt text is the institution's name; each logo links to the institution.
 - **Tie images to the content, not the viewport edge.** With a centred content column, an image anchored to the viewport edge drifts towards the text above the container width (1920, 2560). Position it from the container or from measured text: the scaffold's hero sets `--hero-h1-bottom` and `--hero-clear-x` from the rendered headline (`initHeroMeasure()` in `js/main.js`), starts the photograph below the headline at half the content width, and keeps the text under the headline in the left 46 percent.
 - **Overlap fixes keep the showpiece.** Write the target on both sides: no pixel within 24px of any text that would drop that text below 4.5:1 against its own colour (both themes) AND a minimum visible image area (the source hero: at least 27 percent of the viewport). Prefer a vertical rule (image below the headline, `object-fit: cover`, cropped at the sides) over shrinking the image into the space beside the text. `dev/hero-probe.js` measures both with any image; mark the part of the picture that must stay in view with `data-subject` on the `img`.
 - **Missing files must not break the layout**: images use `onerror="this.remove()"`, and `.photo-frame:not(:has(img))` collapses the frame.

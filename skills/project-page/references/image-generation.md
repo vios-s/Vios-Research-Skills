@@ -38,10 +38,10 @@ Generate three to four candidates per slot, pick one, and keep the prompt next t
 A masked image bleeds into the page, so its negative space must match the page colour of the theme it is shown in. For each bleeding slot, generate a pair from one prompt that differs only in negative space and palette (items 3 and 4), with the same subject, framing and crop, and wire them as:
 
 ```html
-<img class="photo" data-src-dark="assets/img/hero.webp" data-src-light="assets/img/hero-light.webp" alt="..."><noscript><img class="photo" src="assets/img/hero.webp" alt="..."></noscript>
+<img class="photo" data-src-dark="assets/img/hero.webp" data-src-light="assets/img/hero-light.webp" alt="..."><noscript><img class="photo" src="assets/img/hero-light.webp" alt="..."></noscript>
 ```
 
-There is no `src` in the markup: the browser's preload scanner fetches any `src` before a script can change it, so a light visit would request (and, in flow mode, briefly paint) the dark file. `pickThemeImages()` from the head script sets `src` for the current theme: inline right after the hero image, and once at the end of `<body>` for the rest. `js/theme.js` swaps it on every theme change. The `<noscript>` copy with the dark file serves readers without JavaScript. Name light files `<name>-light.webp`. If the budget allows only one image for a slot, show it framed (no edge mask, a `--radius` corner, a 1px `--stroke-1` border) so it reads as an object on either background, or crop it to the subject so little negative space shows.
+There is no `src` in the markup: the browser's preload scanner fetches any `src` before a script can change it, so a light visit would request (and, in flow mode, briefly paint) the dark file. `pickThemeImages()` from the head script sets `src` for the current theme: inline right after the hero image, and once at the end of `<body>` for the rest. `js/theme.js` swaps it on every theme change. The `<noscript>` copy carries the file of the default theme (light), for readers without JavaScript. Name light files `<name>-light.webp`. If the budget allows only one image for a slot, show it framed (no edge mask, a `--radius` corner, a 1px `--stroke-1` border) so it reads as an object on either background, or crop it to the subject so little negative space shows.
 
 ## Exposure checks: measure, do not eyeball
 
